@@ -1,13 +1,15 @@
-import { createSignal, onMount, Show } from "solid-js";
+import { createSignal, onMount, Show, lazy } from "solid-js";
 import {
+  AnalogWatch,
   CybermindWatermark,
   GoogleServices,
   HeroTitle,
-  OnboardingModal,
   PinnedShortcuts,
   SearchBar,
   ThemeManager,
 } from "./components";
+
+const OnboardingModal = lazy(() => import("./components/common/OnboardingModal"));
 
 export default function App() {
   const [showOnboarding, setShowOnboarding] = createSignal(false);
@@ -28,6 +30,7 @@ export default function App() {
     <main class="relative min-h-screen w-full overflow-hidden text-text-primary">
       {/* Dynamic Background & Combined Theme System */}
       <ThemeManager />
+      <AnalogWatch />
       <CybermindWatermark />
 
       {/* Modals */}

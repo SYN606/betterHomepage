@@ -3,7 +3,6 @@
 
 import {
   Sparkles,
-  Sun,
   Sprout,
   Image as LucideImage,
   RotateCw,
@@ -54,7 +53,6 @@ function createIcon(Component, defaultClass = "w-4 h-4") {
 
 // System & UI Icons (Lucide)
 export const SparklesIcon = createIcon(Sparkles, "w-4 h-4");
-export const SunIcon = createIcon(Sun, "w-4 h-4");
 export const PlantIcon = createIcon(Sprout, "w-4 h-4");
 export const ImageIcon = createIcon(LucideImage, "w-4 h-4");
 export const RefreshIcon = createIcon(RotateCw, "w-4 h-4");

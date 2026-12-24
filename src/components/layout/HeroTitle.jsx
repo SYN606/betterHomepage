@@ -69,10 +69,6 @@ export default function HeroTitle() {
     return "night";
   }
 
-  function todayKey() {
-    return new Date().toISOString().slice(0, 10);
-  }
-
   function getFormattedTime() {
     return new Date().toLocaleTimeString([], {
       hour: "2-digit",
@@ -82,22 +78,43 @@ export default function HeroTitle() {
 
   function updateGreeting(force = false) {
     const currentPeriod = getPeriod();
-    const storageKey = `hero-greeting-${todayKey()}-${currentPeriod}`;
+    const today = new Date().toISOString().slice(0, 10);
+    const storageKey = "heroGreetingCache";
 
-    let selected = localStorage.getItem(storageKey);
+    let cached = null;
+    try {
+      cached = JSON.parse(localStorage.getItem(storageKey) || "null");
+    } catch {
+      // storage access safety
+    }
 
-    if (force || !selected) {
-      const options = GREETINGS[currentPeriod];
-      selected = options[Math.floor(Math.random() * options.length)];
-      localStorage.setItem(storageKey, selected);
+    if (!force && cached && cached.date === today && cached.period === currentPeriod && cached.text) {
+      setGreeting(cached.text);
+      return;
+    }
+
+    const options = GREETINGS[currentPeriod];
+    const selected = options[Math.floor(Math.random() * options.length)];
+    try {
+      localStorage.setItem(
+        storageKey,
+        JSON.stringify({ date: today, period: currentPeriod, text: selected })
+      );
+    } catch {
+      // storage access safety
     }
 
     setGreeting(selected);
   }
 
-  function saveName(value) {
-    setName(value);
-    localStorage.setItem("heroName", value);
+  function commitName(value) {
+    const trimmed = value.trim();
+    setName(trimmed);
+    try {
+      localStorage.setItem("heroName", trimmed);
+    } catch {
+      // storage safety
+    }
   }
 
   onMount(() => {
@@ -109,10 +126,10 @@ export default function HeroTitle() {
     };
 
     updateClock();
-    updateGreeting(true);
+    updateGreeting(false);
 
-    // Check every 10s instead of 1s since display is hour:minute only
-    const clockInterval = setInterval(updateClock, 10000);
+    // Check every second to synchronize precisely with analog clock at :00 roll-over
+    const clockInterval = setInterval(updateClock, 1000);
 
     const greetingInterval = setInterval(() => {
       updateGreeting(false);
@@ -143,7 +160,10 @@ export default function HeroTitle() {
     <section class="flex w-full flex-col items-center justify-center gap-3 px-4 text-center select-none">
       {/* Dynamic Digital Clock - Fine-grained update touches only this text node */}
       <div
-        style={{ "font-family": "var(--font-mono)" }}
+        style={{
+          "font-family": "var(--font-mono)",
+          "font-variant-numeric": "tabular-nums",
+        }}
         class="text-xs md:text-sm font-semibold tracking-[0.25em] text-text-muted uppercase drop-shadow-md"
       >
         {time()}
@@ -172,10 +192,16 @@ export default function HeroTitle() {
           autofocus
           value={name()}
           placeholder="Enter your name"
-          onInput={(e) => saveName(e.currentTarget.value)}
-          onBlur={() => setEditing(false)}
+          onInput={(e) => setName(e.currentTarget.value)}
+          onBlur={(e) => {
+            commitName(e.currentTarget.value);
+            setEditing(false);
+          }}
           onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === "Escape") {
+            if (e.key === "Enter") {
+              commitName(e.currentTarget.value);
+              setEditing(false);
+            } else if (e.key === "Escape") {
               setEditing(false);
             }
           }}
@@ -188,11 +214,6 @@ export default function HeroTitle() {
           class="w-full max-w-[640px] rounded-full border-[0.5px] px-8 py-3.5 text-center text-2xl md:text-3xl font-semibold text-text-primary placeholder:text-text-muted outline-none transition-all duration-300 focus:border-white/30"
         />
       </Show>
-
-      {/* Subtitle Motivator */}
-      <p class="max-w-xl text-xs md:text-sm font-normal text-text-secondary leading-relaxed drop-shadow-sm">
-        Stay focused. Small progress still moves you forward.
-      </p>
     </section>
   );
 }

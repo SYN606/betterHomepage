@@ -8,6 +8,17 @@ export default defineConfig({
   // Important for extension relative paths
   base: "./",
 
+  optimizeDeps: {
+    esbuildOptions: {
+      jsx: "preserve",
+    },
+    rolldownOptions: {
+      transform: {
+        jsx: "preserve",
+      },
+    },
+  },
+
   build: {
     outDir: "extension",
     emptyOutDir: true,

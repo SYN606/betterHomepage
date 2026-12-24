@@ -1,3 +1,5 @@
+const PROTOCOL_REGEX = /^(?:(?:https?|ftp|ws|wss|file):\/\/|mailto:|tel:)/i;
+
 export const COMMAND_PREFIXES = [
   "yt",
   "wiki",
@@ -41,11 +43,7 @@ export const isLikelyUrl = (input) => {
   if (value.includes(" ")) return false;
 
   // Supported protocols
-  if (
-    /^(https?|ftp|ws|wss|file):\/\//i.test(value) ||
-    /^mailto:/i.test(value) ||
-    /^tel:/i.test(value)
-  ) {
+  if (PROTOCOL_REGEX.test(value)) {
     return true;
   }
 
@@ -58,20 +56,9 @@ export const isLikelyUrl = (input) => {
   }
 
   // Domain + Subdomain support
-  if (
-    /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}(:\d+)?(\/.*)?$/i.test(
-      value
-    )
-  ) {
-    // Prevent malformed domains like google..com
-    if (value.includes("..") || value.endsWith(".")) {
-      return false;
-    }
-
-    return true;
-  }
-
-  return false;
+  return /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}(:\d+)?(\/.*)?$/i.test(
+    value
+  );
 };
 
 export const normalizeUrl = (input) => {
@@ -80,11 +67,7 @@ export const normalizeUrl = (input) => {
   if (!value) return "";
 
   // Already valid protocol
-  if (
-    /^(https?|ftp|ws|wss|file):\/\//i.test(value) ||
-    /^mailto:/i.test(value) ||
-    /^tel:/i.test(value)
-  ) {
+  if (PROTOCOL_REGEX.test(value)) {
     return value;
   }
 

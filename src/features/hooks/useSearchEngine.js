@@ -1,4 +1,4 @@
-import { createEffect, createSignal, onMount } from "solid-js";
+import { createEffect, createSignal } from "solid-js";
 import { SEARCH_ENGINES, ENGINE_KEYS } from "../utils/searchEngines";
 
 // Precomputed static array of all engines to avoid recreating arrays on every render
@@ -8,30 +8,19 @@ const ALL_ENGINES = ENGINE_KEYS.map((key) => ({
 }));
 
 export default function useSearchEngine(defaultKey = "duckduckgo") {
-  const getSafeDefault = () => {
-    if (SEARCH_ENGINES[defaultKey]) return defaultKey;
-    return "duckduckgo";
-  };
-
-  const [engineKey, setEngineKey] = createSignal(
-    typeof localStorage !== "undefined" &&
-      localStorage.getItem("searchEngineKey") &&
-      SEARCH_ENGINES[localStorage.getItem("searchEngineKey")]
-      ? localStorage.getItem("searchEngineKey")
-      : getSafeDefault()
-  );
-
-  // Initialize from LocalStorage
-  onMount(() => {
+  const getInitialEngine = () => {
     try {
-      const savedEngine = localStorage.getItem("searchEngineKey");
-      if (savedEngine && SEARCH_ENGINES[savedEngine]) {
-        setEngineKey(savedEngine);
+      if (typeof localStorage !== "undefined") {
+        const saved = localStorage.getItem("searchEngineKey");
+        if (saved && SEARCH_ENGINES[saved]) return saved;
       }
     } catch {
-      setEngineKey(getSafeDefault());
+      // Storage access safety
     }
-  });
+    return SEARCH_ENGINES[defaultKey] ? defaultKey : "duckduckgo";
+  };
+
+  const [engineKey, setEngineKey] = createSignal(getInitialEngine());
 
   // Persist engine selection
   createEffect(() => {
