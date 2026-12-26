@@ -1,124 +1,158 @@
 import { createSignal, createEffect } from "solid-js";
+import { readStorage, writeStorage, removeStorage } from "./storage";
+import { loadWallpaperData, clearWallpaperData } from "./wallpaperStore";
 
-const getInitialTheme = () => {
-  if (typeof localStorage !== "undefined") {
-    return localStorage.getItem("activeMode") || "emerald";
-  }
-  return "emerald";
+const normalizeTheme = (value) => {
+  return value === "cyberpunk" ? "cyberpunk" : "blossom";
 };
 
-const getInitialBgMode = () => {
-  if (typeof localStorage !== "undefined") {
-    return localStorage.getItem("bgMode") || "pattern";
-  }
-  return "pattern";
+export const [activeTheme, setActiveTheme] = createSignal(
+  normalizeTheme(readStorage("activeMode", "blossom"))
+);
+export const [heroName, setHeroNameSignal] = createSignal(
+  readStorage("heroName", "")
+);
+export const setHeroName = (value) => {
+  const trimmed = String(value ?? "").trim();
+  setHeroNameSignal(trimmed);
+  writeStorage("heroName", trimmed);
 };
-
-const getInitialBreathing = () => {
-  if (typeof localStorage !== "undefined") {
-    return localStorage.getItem("breathingEnabled") !== "false";
-  }
-  return true;
+export const [clockHourFormat, setClockHourFormatSignal] = createSignal(
+  readStorage("clockHourFormat", "12h") === "24h" ? "24h" : "12h"
+);
+export const setClockHourFormat = (value) => {
+  const next = value === "24h" ? "24h" : "12h";
+  setClockHourFormatSignal(next);
+  writeStorage("clockHourFormat", next);
 };
-
-const getInitialWatermarkStyle = () => {
-  if (typeof localStorage !== "undefined") {
-    return localStorage.getItem("watermarkStyle") || "full";
-  }
-  return "full";
+export const [showSeconds, setShowSecondsSignal] = createSignal(
+  readStorage("showSeconds", "true") !== "false"
+);
+export const setShowSeconds = (value) => {
+  const next = Boolean(value);
+  setShowSecondsSignal(next);
+  writeStorage("showSeconds", next.toString());
 };
-
-const getInitialAnalogClock = () => {
-  if (typeof localStorage !== "undefined") {
-    return localStorage.getItem("analogClockEnabled") !== "false";
-  }
-  return true;
+export const [bgMode, setBgMode] = createSignal(
+  readStorage("bgMode", "pattern")
+);
+export const [breathingEnabled, setBreathingEnabled] = createSignal(
+  readStorage("breathingEnabled") !== "false"
+);
+export const [watermarkStyle, setWatermarkStyle] = createSignal(
+  readStorage("watermarkStyle", "minimal")
+);
+export const [watermarkText, setWatermarkTextSignal] = createSignal(
+  readStorage("watermarkText", "桜 • sakura") || "桜 • sakura"
+);
+export const setWatermarkText = (value) => {
+  const cleaned = String(value ?? "").trim();
+  const next = cleaned || "桜 • sakura";
+  setWatermarkTextSignal(next);
+  writeStorage("watermarkText", next);
 };
-
-export const [activeTheme, setActiveTheme] = createSignal(getInitialTheme());
-export const [bgMode, setBgMode] = createSignal(getInitialBgMode());
-export const [breathingEnabled, setBreathingEnabled] = createSignal(getInitialBreathing());
-export const [watermarkStyle, setWatermarkStyle] = createSignal(getInitialWatermarkStyle());
-export const [analogClockEnabled, setAnalogClockEnabled] = createSignal(getInitialAnalogClock());
-
-export const [backgroundUrl, setBackgroundUrl] = createSignal(
-  typeof localStorage !== "undefined" ? localStorage.getItem("bgImage") || "" : ""
+export const [selectedTimezone, setSelectedTimezoneSignal] = createSignal(
+  readStorage("selectedTimezone", "")
+);
+export const setSelectedTimezone = (value) => {
+  const next = String(value ?? "").trim();
+  setSelectedTimezoneSignal(next);
+  writeStorage("selectedTimezone", next);
+};
+export const [analogClockEnabled, setAnalogClockEnabled] = createSignal(
+  readStorage("analogClockEnabled", "false") === "true"
 );
 
-// Synchronize theme and background engine with DOM and localStorage
+export const [backgroundUrl, setBackgroundUrl] = createSignal(
+  readStorage("bgImage", "")
+);
+export const [wallpaperError, setWallpaperError] = createSignal("");
+export const [wallpaperLoading, setWallpaperLoading] = createSignal(false);
+
+let activeWallpaperFetch = null;
+
+export const hydrateUploadedWallpaper = async () => {
+  const provider = readStorage("bgProvider", "picsum");
+  if (provider !== "upload") return;
+
+  try {
+    const dataUrl = await loadWallpaperData();
+    if (dataUrl) {
+      setBackgroundUrl(dataUrl);
+      return;
+    }
+  } catch {
+    // Fallback to legacy localStorage entry if present
+  }
+  const legacy = readStorage("bgImage", "");
+  if (legacy) setBackgroundUrl(legacy);
+};
+
 if (typeof window !== "undefined") {
   createEffect(() => {
-    const current = activeTheme();
-    try {
-      if (current === "default") {
-        document.documentElement.removeAttribute("data-theme");
-      } else {
-        document.documentElement.setAttribute("data-theme", current);
-      }
-      localStorage.setItem("activeMode", current);
-    } catch {
-      // Storage access safety
+    const current = normalizeTheme(activeTheme());
+    if (current === "blossom") {
+      document.documentElement.removeAttribute("data-theme");
+    } else {
+      document.documentElement.setAttribute("data-theme", current);
     }
+    writeStorage("activeMode", current);
   });
 
   createEffect(() => {
     const mode = bgMode();
-    try {
-      if (mode === "wallpaper") {
-        document.documentElement.setAttribute("data-bg-mode", "wallpaper");
-      } else {
-        document.documentElement.removeAttribute("data-bg-mode");
-      }
-      localStorage.setItem("bgMode", mode);
-    } catch {
-      // Storage access safety
+    if (mode === "wallpaper") {
+      document.documentElement.setAttribute("data-bg-mode", "wallpaper");
+    } else {
+      document.documentElement.removeAttribute("data-bg-mode");
     }
+    writeStorage("bgMode", mode);
   });
 
   createEffect(() => {
-    const breathing = breathingEnabled();
-    try {
-      localStorage.setItem("breathingEnabled", breathing.toString());
-    } catch {
-      // Storage access safety
-    }
+    writeStorage("breathingEnabled", breathingEnabled().toString());
   });
 
   createEffect(() => {
-    const style = watermarkStyle();
-    try {
-      localStorage.setItem("watermarkStyle", style);
-    } catch {
-      // Storage access safety
-    }
+    writeStorage("watermarkStyle", watermarkStyle());
   });
 
   createEffect(() => {
-    const clock = analogClockEnabled();
-    try {
-      localStorage.setItem("analogClockEnabled", clock.toString());
-    } catch {
-      // Storage access safety
-    }
+    writeStorage("analogClockEnabled", analogClockEnabled().toString());
   });
 }
 
 export const fetchRandomWallpaper = async () => {
-  try {
-    const response = await fetch(
-      `https://picsum.photos/1920/1080?random=${Date.now()}`
-    );
-    setBackgroundUrl(response.url);
-    setBgMode("wallpaper");
+  if (activeWallpaperFetch) return activeWallpaperFetch;
+
+  setWallpaperLoading(true);
+  setWallpaperError("");
+
+  activeWallpaperFetch = (async () => {
     try {
-      localStorage.setItem("bgImage", response.url);
-      localStorage.setItem("bgProvider", "picsum");
-      localStorage.setItem("bgTimestamp", Date.now().toString());
-      localStorage.setItem("bgMode", "wallpaper");
+      const response = await fetch(
+        `https://picsum.photos/1920/1080?random=${Date.now()}`
+      );
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      setBackgroundUrl(response.url);
+      setBgMode("wallpaper");
+      writeStorage("bgImage", response.url);
+      writeStorage("bgProvider", "picsum");
+      writeStorage("bgTimestamp", Date.now().toString());
+      writeStorage("bgMode", "wallpaper");
+      clearWallpaperData();
+      return true;
     } catch {
-      // Quota safety
+      setWallpaperError("Could not load wallpaper. Check your connection or upload an image.");
+      removeStorage("bgTimestamp");
+      return false;
+    } finally {
+      setWallpaperLoading(false);
+      activeWallpaperFetch = null;
     }
-  } catch (err) {
-    console.error("Failed to load wallpaper:", err);
-  }
+  })();
+
+  return activeWallpaperFetch;
 };

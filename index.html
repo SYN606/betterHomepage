@@ -15,18 +15,18 @@
   <!-- External Synchronous Theme Initialization (Zero FOUC & Full CSP Compliance) -->
   <script src="/theme-init.js"></script>
 
-  <!-- Preconnect & Non-blocking Font Loading for Instant Rendering -->
+  <!-- Preconnect & CSP-Safe Non-blocking Font Loading (activated in src/main.jsx) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
+    id="google-fonts-stylesheet"
     rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=Victor+Mono:ital,wght@0,400;0,600;1,400&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@300;400;500;600;700&display=swap"
     media="print"
-    onload="this.media='all'"
   >
 </head>
 
-<body class="overflow-hidden">
+<body class="overflow-x-hidden">
   <div id="root"></div>
 
   <script type="module" src="/src/main.jsx"></script>

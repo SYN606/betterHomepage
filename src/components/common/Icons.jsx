@@ -1,6 +1,7 @@
-// Modern SolidJS Icons Module powered by lucide-solid & solid-icons
-// Zero-runtime SVG errors, fully responsive, CSP compliant, tree-shaken
+// SolidJS Icons Module powered by lucide-solid & solid-icons
+// Fully tree-shaken, CSP compliant, zero dynamic innerHTML title injection
 
+import { splitProps } from "solid-js";
 import {
   Sparkles,
   Sprout,
@@ -17,6 +18,10 @@ import {
   Trash2,
   Search,
   ChevronDown,
+  ChevronRight,
+  EllipsisVertical,
+  Terminal,
+  Settings,
 } from "lucide-solid";
 
 import {
@@ -40,52 +45,68 @@ import {
 
 import { TbOutlineBrandBing } from "solid-icons/tb";
 
-function createIcon(Component, defaultClass = "w-4 h-4") {
-  return function IconWrapper(props = {}) {
+function createLucideIcon(Component, defaultClass = "w-4 h-4") {
+  return function IconWrapper(props) {
+    const [local, rest] = splitProps(props, ["class"]);
+    return <Component {...rest} class={local.class || defaultClass} />;
+  };
+}
+
+// Prevent solid-icons from interpolating dynamic `title` strings into innerHTML
+function createBrandIcon(Component, defaultClass = "w-4 h-4") {
+  return function BrandIconWrapper(props) {
+    const [local, rest] = splitProps(props, ["class", "title"]);
     return (
       <Component
-        {...props}
-        class={props.class || defaultClass}
+        {...rest}
+        title={undefined}
+        aria-label={local.title || rest["aria-label"]}
+        aria-hidden={local.title || rest["aria-label"] ? undefined : "true"}
+        class={local.class || defaultClass}
       />
     );
   };
 }
 
 // System & UI Icons (Lucide)
-export const SparklesIcon = createIcon(Sparkles, "w-4 h-4");
-export const PlantIcon = createIcon(Sprout, "w-4 h-4");
-export const ImageIcon = createIcon(LucideImage, "w-4 h-4");
-export const RefreshIcon = createIcon(RotateCw, "w-4 h-4");
-export const UploadIcon = createIcon(Upload, "w-4 h-4");
-export const HomeIcon = createIcon(House, "w-5 h-5");
-export const CheckIcon = createIcon(Check, "w-4 h-4");
-export const CopyIcon = createIcon(Copy, "w-4 h-4");
-export const ExternalLinkIcon = createIcon(ExternalLink, "w-4 h-4");
-export const XIcon = createIcon(X, "w-4 h-4");
-export const EditIcon = createIcon(Pencil, "w-3 h-3");
-export const PlusIcon = createIcon(Plus, "w-4 h-4");
-export const TrashIcon = createIcon(Trash2, "w-3.5 h-3.5");
-export const SearchIcon = createIcon(Search, "w-4 h-4");
-export const ChevronDownIcon = createIcon(ChevronDown, "w-3.5 h-3.5");
+export const SparklesIcon = createLucideIcon(Sparkles, "w-4 h-4");
+export const PlantIcon = createLucideIcon(Sprout, "w-4 h-4");
+export const ImageIcon = createLucideIcon(LucideImage, "w-4 h-4");
+export const RefreshIcon = createLucideIcon(RotateCw, "w-4 h-4");
+export const UploadIcon = createLucideIcon(Upload, "w-4 h-4");
+export const HomeIcon = createLucideIcon(House, "w-5 h-5");
+export const CheckIcon = createLucideIcon(Check, "w-4 h-4");
+export const CopyIcon = createLucideIcon(Copy, "w-4 h-4");
+export const ExternalLinkIcon = createLucideIcon(ExternalLink, "w-4 h-4");
+export const XIcon = createLucideIcon(X, "w-4 h-4");
+export const EditIcon = createLucideIcon(Pencil, "w-3 h-3");
+export const PlusIcon = createLucideIcon(Plus, "w-4 h-4");
+export const TrashIcon = createLucideIcon(Trash2, "w-3.5 h-3.5");
+export const SearchIcon = createLucideIcon(Search, "w-4 h-4");
+export const ChevronDownIcon = createLucideIcon(ChevronDown, "w-3.5 h-3.5");
+export const ChevronRightIcon = createLucideIcon(ChevronRight, "w-3 h-3");
+export const MoreVerticalIcon = createLucideIcon(EllipsisVertical, "w-3.5 h-3.5");
+export const TerminalIcon = createLucideIcon(Terminal, "w-3.5 h-3.5");
+export const SettingsIcon = createLucideIcon(Settings, "w-4 h-4");
 
-// Brand & Service Icons (Simple Icons & Tabler)
-export const GoogleIcon = createIcon(SiGoogle, "w-4 h-4");
-export const GmailIcon = createIcon(SiGmail, "w-5 h-5");
-export const YoutubeIcon = createIcon(SiYoutube, "w-5 h-5");
-export const DriveIcon = createIcon(SiGoogledrive, "w-5 h-5");
-export const PhotosIcon = createIcon(SiGooglephotos, "w-5 h-5");
-export const DocsIcon = createIcon(SiGoogledocs, "w-5 h-5");
-export const CalendarIcon = createIcon(SiGooglecalendar, "w-5 h-5");
-export const DuckduckgoIcon = createIcon(SiDuckduckgo, "w-4 h-4");
-export const BraveIcon = createIcon(SiBrave, "w-4 h-4");
-export const WikipediaIcon = createIcon(SiWikipedia, "w-4 h-4");
-export const GithubIcon = createIcon(SiGithub, "w-4 h-4");
-export const RedditIcon = createIcon(SiReddit, "w-4 h-4");
-export const StackoverflowIcon = createIcon(SiStackoverflow, "w-4 h-4");
-export const BingIcon = createIcon(TbOutlineBrandBing, "w-4 h-4");
-export const MapsIcon = createIcon(SiGooglemaps, "w-4 h-4");
-export const GeminiIcon = createIcon(SiGooglegemini, "w-4 h-4");
-export const PerplexityIcon = createIcon(SiPerplexity, "w-4 h-4");
+// Brand & Service Icons (solid-icons)
+export const GoogleIcon = createBrandIcon(SiGoogle, "w-4 h-4");
+export const GmailIcon = createBrandIcon(SiGmail, "w-5 h-5");
+export const YoutubeIcon = createBrandIcon(SiYoutube, "w-5 h-5");
+export const DriveIcon = createBrandIcon(SiGoogledrive, "w-5 h-5");
+export const PhotosIcon = createBrandIcon(SiGooglephotos, "w-5 h-5");
+export const DocsIcon = createBrandIcon(SiGoogledocs, "w-5 h-5");
+export const CalendarIcon = createBrandIcon(SiGooglecalendar, "w-5 h-5");
+export const DuckduckgoIcon = createBrandIcon(SiDuckduckgo, "w-4 h-4");
+export const BraveIcon = createBrandIcon(SiBrave, "w-4 h-4");
+export const WikipediaIcon = createBrandIcon(SiWikipedia, "w-4 h-4");
+export const GithubIcon = createBrandIcon(SiGithub, "w-4 h-4");
+export const RedditIcon = createBrandIcon(SiReddit, "w-4 h-4");
+export const StackoverflowIcon = createBrandIcon(SiStackoverflow, "w-4 h-4");
+export const BingIcon = createBrandIcon(TbOutlineBrandBing, "w-4 h-4");
+export const MapsIcon = createBrandIcon(SiGooglemaps, "w-4 h-4");
+export const GeminiIcon = createBrandIcon(SiGooglegemini, "w-4 h-4");
+export const PerplexityIcon = createBrandIcon(SiPerplexity, "w-4 h-4");
 
 // 4-Color Google Brandmark for Google Services trigger
 export function GoogleColorIcon(props = {}) {
@@ -94,6 +115,7 @@ export function GoogleColorIcon(props = {}) {
       viewBox="0 0 24 24"
       class={props.class || "w-4.5 h-4.5"}
       style={props.style}
+      aria-hidden="true"
     >
       <path
         fill="#4285F4"

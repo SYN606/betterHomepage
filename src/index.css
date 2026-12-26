@@ -2,75 +2,190 @@
 
 @theme {
     /* --- Typography Core --- */
-    --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    --font-display: "Space Grotesk", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    --font-mono: "Victor Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --font-sans: "Outfit", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-display: "Outfit", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
-    /* --- Default (Onyx Obsidian Glass System) --- */
-    --color-bg-primary: #030407;
-    --color-primary: #f8fafc;
-    --color-primary-soft: #cbd5e1;
-    --color-primary-glow: rgba(248, 250, 252, 0.08);
+    /* --- Midnight Sakura Palette (Default Dark) --- */
+    --color-bg-primary: #110E13;
+    --color-primary: #F4B6C8;
+    --color-primary-soft: rgba(244, 182, 200, 0.16);
+    --color-primary-deep: #F7C9D7;
+    --color-primary-glow: rgba(244, 182, 200, 0.14);
+    --color-rose-gold: #D2A7A1;
+    --color-cyber-cyan: #F4B6C8;
+    --color-cyber-red: #F4B6C8;
+    --color-dial-second: var(--color-primary);
 
-    /* Status Tokens */
-    --color-success: #10b981;
-    --color-danger: #ef4444;
+    /* Semantic Status Tokens */
+    --color-success: #93C4AD;
+    --color-danger: #E5A0AE;
 
-    /* Text Contrast Hierarchy */
-    --color-text-primary: #ffffff;
-    --color-text-secondary: rgba(255, 255, 255, 0.78);
-    --color-text-muted: rgba(255, 255, 255, 0.45);
+    /* Warm Porcelain Text Hierarchy */
+    --color-text-primary: #F4EFF2;
+    --color-text-secondary: #C6BCC2;
+    --color-text-muted: #91878D;
 
-    /* Liquid Glass Engineering - Specular Refraction Tokens */
-    --glass-border: rgba(255, 255, 255, 0.14);
-    --glass-border-hover: rgba(255, 255, 255, 0.32);
-    --glass-blur: blur(16px) saturate(180%);
+    /* Dark Frosted Glass Tokens */
+    --glass-surface: rgba(25, 20, 28, 0.78);
+    --glass-surface-strong: rgba(20, 16, 23, 0.96);
+    --glass-surface-subtle: rgba(244, 239, 242, 0.055);
+    --surface-hover: rgba(244, 182, 200, 0.14);
+    --surface-active: rgba(244, 182, 200, 0.22);
+    --glass-border: rgba(244, 224, 232, 0.11);
+    --glass-border-hover: rgba(244, 182, 200, 0.30);
+    --glass-border-active: rgba(244, 182, 200, 0.44);
+    --glass-blur: blur(16px) saturate(135%);
 
-    /* Multi-layered Specular Liquid Shadow & Rim Light */
     --shadow-glass:
-        0 24px 48px -12px rgba(0, 0, 0, 0.85),
-        0 0 0 1px rgba(255, 255, 255, 0.1),
-        inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.35),
-        inset 0 -1.5px 1px 0 rgba(0, 0, 0, 0.5);
+        0 22px 50px -16px rgba(0, 0, 0, 0.72),
+        0 2px 10px -2px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0 0 rgba(255, 240, 245, 0.10);
+
+    --shadow-pill:
+        0 10px 28px -10px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 0 rgba(255, 240, 245, 0.12);
+
+    --shadow-pill-active:
+        0 12px 32px -10px rgba(0, 0, 0, 0.72),
+        0 0 22px -10px rgba(244, 182, 200, 0.28),
+        inset 0 1px 0 0 rgba(255, 240, 245, 0.18);
 }
 
-/* --- THEME OVERRIDES & PATTERN BACKGROUNDS --- */
+/* --- Dark Sakura Finish Variants --- */
 
-/* Theme 1: Onyx Obsidian (Default Mode) */
+/* Variant 1: Midnight Blossom (Deep Plum-Obsidian #110E13) */
 html:not([data-theme]),
-html[data-theme="default"] {
-    --bg-pattern: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
-    --bg-pattern-size: 24px 24px;
+html[data-theme="blossom"] {
+    --bg-pattern: radial-gradient(rgba(244, 182, 200, 0.08) 0.75px, transparent 0.75px);
+    --bg-pattern-size: 28px 28px;
 }
 
-/* Theme 2: Emerald (Deep Sage & Bioluminescent Cybermind Glass) */
-html[data-theme="emerald"] {
-    --color-bg-primary: #010705;
-    --color-primary: #a7f3d0;
-    --color-primary-soft: #34d399;
-    --color-primary-glow: rgba(52, 211, 153, 0.12);
+/* Variant 2: Cyberpunk (Yellow #FCEE0A • Electric Blue #00F0FF • Neon Red #FF2A5F) */
+html[data-theme="cyberpunk"] {
+    --font-display: "Chakra Petch", "Outfit", system-ui, sans-serif;
 
-    --glass-border: rgba(167, 243, 208, 0.18);
-    --glass-border-hover: rgba(167, 243, 208, 0.36);
+    --color-bg-primary: #090A0F;
+    --color-primary: #FFE600;
+    --color-primary-soft: rgba(255, 230, 0, 0.15);
+    --color-primary-deep: #FFE600;
+    --color-primary-glow: rgba(255, 230, 0, 0.16);
+    --color-rose-gold: #00F0FF;
+    --color-cyber-cyan: #00F0FF;
+    --color-cyber-red: #FF2A5F;
+    --color-dial-second: #FF2A5F;
+    --color-danger: #FF4775;
 
-    --shadow-glass:
-        0 24px 48px -12px rgba(1, 8, 5, 0.92),
-        0 0 0 1px rgba(167, 243, 208, 0.12),
-        inset 0 1.5px 1px 0 rgba(209, 250, 229, 0.38),
-        inset 0 -1.5px 1px 0 rgba(0, 0, 0, 0.6);
+    --color-text-primary: #F8F8F2;
+    --color-text-secondary: #C8CED8;
+    --color-text-muted: #8B93A3;
 
-    --bg-pattern: radial-gradient(rgba(52, 211, 153, 0.12) 1.2px, transparent 1.2px);
-    --bg-pattern-size: 22px 22px;
+    --glass-surface: rgba(12, 14, 22, 0.84);
+    --glass-surface-strong: rgba(9, 11, 17, 0.96);
+    --glass-surface-subtle: rgba(0, 240, 255, 0.04);
+    --surface-hover: rgba(0, 240, 255, 0.12);
+    --surface-active: rgba(255, 230, 0, 0.18);
+    --glass-border: rgba(255, 230, 0, 0.22);
+    --glass-border-hover: rgba(0, 240, 255, 0.48);
+    --glass-border-active: rgba(255, 230, 0, 0.65);
+
+    --bg-pattern:
+        linear-gradient(rgba(0, 240, 255, 0.042) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 230, 0, 0.036) 1px, transparent 1px);
+    --bg-pattern-size: 38px 38px;
 }
 
-/* Wallpaper Engine Mode */
+html[data-theme="cyberpunk"] body {
+    background-image:
+        radial-gradient(ellipse at 6% 6%, rgba(255, 230, 0, 0.14), transparent 44%),
+        radial-gradient(ellipse at 94% 12%, rgba(0, 240, 255, 0.12), transparent 44%),
+        radial-gradient(ellipse at 90% 94%, rgba(255, 42, 95, 0.13), transparent 46%),
+        radial-gradient(ellipse at 12% 92%, rgba(0, 240, 255, 0.07), transparent 42%),
+        var(--bg-pattern, none);
+}
+
+html[data-theme="cyberpunk"] ::selection {
+    background: #FFE600;
+    color: #090A0F;
+}
+
+html[data-theme="cyberpunk"] :where(button, input, select, a, [tabindex]):focus-visible {
+    outline: 2px solid rgba(0, 240, 255, 0.72);
+    outline-offset: 2px;
+}
+
+html[data-theme="cyberpunk"] .glass-pill {
+    background-color: rgba(11, 13, 20, 0.80);
+    border-color: rgba(255, 230, 0, 0.28);
+    box-shadow:
+        0 10px 28px -10px rgba(0, 0, 0, 0.78),
+        0 0 18px -10px rgba(0, 240, 255, 0.32),
+        inset 0 1px 0 0 rgba(255, 230, 0, 0.20);
+}
+
+html[data-theme="cyberpunk"] .glass-pill:hover {
+    background-color: rgba(0, 240, 255, 0.12);
+    border-color: rgba(0, 240, 255, 0.52);
+    box-shadow:
+        0 12px 30px -10px rgba(0, 0, 0, 0.82),
+        0 0 22px -8px rgba(0, 240, 255, 0.35),
+        inset 0 1px 0 0 rgba(255, 230, 0, 0.24);
+}
+
+html[data-theme="cyberpunk"] .glass-input {
+    background-color: rgba(11, 13, 20, 0.82);
+    border-color: rgba(255, 230, 0, 0.26);
+    box-shadow:
+        0 14px 36px -12px rgba(0, 0, 0, 0.85),
+        0 0 20px -12px rgba(0, 240, 255, 0.25),
+        inset 0 1px 0 0 rgba(255, 230, 0, 0.16);
+}
+
+html[data-theme="cyberpunk"] .glass-input:focus-within,
+html[data-theme="cyberpunk"] .glass-input:focus {
+    background-color: rgba(14, 17, 26, 0.94);
+    border-color: rgba(0, 240, 255, 0.58);
+    box-shadow:
+        0 16px 40px -12px rgba(0, 0, 0, 0.88),
+        0 0 0 2px rgba(0, 240, 255, 0.16),
+        0 0 28px -10px rgba(255, 230, 0, 0.22);
+}
+
+html[data-theme="cyberpunk"] .sakura-clock-digits {
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: #FFE600;
+    text-shadow:
+        -2px 0 16px rgba(0, 240, 255, 0.32),
+        2px 0 16px rgba(255, 42, 95, 0.26),
+        0 0 32px rgba(255, 230, 0, 0.26);
+}
+
+html[data-theme="cyberpunk"] .panel-item-active {
+    background-color: rgba(255, 230, 0, 0.18);
+    box-shadow: inset 2px 0 0 0 #00F0FF;
+}
+
+html[data-theme="cyberpunk"] .wallpaper-vignette {
+    background:
+        radial-gradient(ellipse at center, rgba(9, 10, 15, 0.68) 0%, rgba(9, 10, 15, 0.50) 52%, rgba(9, 10, 15, 0.84) 100%);
+}
+
+html[data-theme="cyberpunk"] ::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, rgba(255, 230, 0, 0.45), rgba(0, 240, 255, 0.38));
+    background-clip: padding-box;
+}
+
 html[data-bg-mode="wallpaper"] {
     --bg-pattern: none;
 }
 
-/* --- Base Normalization & Ambient Vignette --- */
+/* --- Base Normalization & Midnight Blossom Wash --- */
 html {
+    font-size: 16px;
     scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: var(--glass-border-hover) transparent;
 }
 
 body {
@@ -80,42 +195,28 @@ body {
     overflow-x: hidden;
     transition: background-color 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 
-    /* Ambient Dynamic Backdrop Spotlights */
     background-image:
-        radial-gradient(circle at 50% -10%, var(--color-primary-glow), transparent 60%),
-        radial-gradient(circle at 85% 90%, var(--color-primary-glow), transparent 55%),
+        radial-gradient(ellipse at 8% 8%, rgba(244, 182, 200, 0.14), transparent 46%),
+        radial-gradient(ellipse at 92% 92%, rgba(210, 167, 161, 0.12), transparent 48%),
+        radial-gradient(ellipse at 50% 45%, rgba(36, 26, 40, 0.55), transparent 70%),
         var(--bg-pattern, none);
-    background-size: 100% 100%, 100% 100%, var(--bg-pattern-size, auto);
+    background-size: 100% 100%, 100% 100%, 100% 100%, var(--bg-pattern-size, auto);
     background-color: var(--color-bg-primary);
     background-attachment: fixed;
 }
 
 ::selection {
-    background: var(--color-primary-soft);
-    color: #000000;
+    background: var(--color-primary);
+    color: #110E13;
 }
 
-/* --- Liquid Glass Smooth Scrollbar --- */
-::-webkit-scrollbar {
-    width: 8px;
+/* Subtle rose-gold keyboard focus ring */
+:where(button, input, select, a, [tabindex]):focus-visible {
+    outline: 2px solid rgba(244, 182, 200, 0.55);
+    outline-offset: 2px;
 }
 
-::-webkit-scrollbar-track {
-    background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.14);
-    border-radius: 999px;
-    border: 2px solid var(--color-bg-primary);
-    backdrop-filter: blur(6px);
-}
-
-::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.3);
-}
-
-/* Hide scrollbars utility */
+/* --- Soft Scrollbar Styling --- */
 .no-scrollbar::-webkit-scrollbar {
     display: none;
 }
@@ -125,78 +226,336 @@ body {
     scrollbar-width: none;
 }
 
-/* --- Enhanced Multi-Layer Liquid Breathing Animation --- */
-@keyframes watermark-breath {
-    0%, 100% {
-        opacity: 0.035;
-        transform: translate3d(0, 0, 0) scale(1);
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(244, 182, 200, 0.24);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(244, 182, 200, 0.42);
+    background-clip: padding-box;
+}
+
+/* --- Clean Dark Frosted Surfaces --- */
+.glass-panel {
+    background-color: var(--glass-surface);
+    border-color: var(--glass-border);
+    backdrop-filter: var(--glass-blur);
+    box-shadow: var(--shadow-glass);
+}
+
+.glass-panel-strong {
+    background-color: var(--glass-surface-strong);
+    border-color: var(--glass-border);
+    backdrop-filter: var(--glass-blur);
+    box-shadow: var(--shadow-glass);
+}
+
+/* Modal shell without backdrop-filter for smooth 60/120fps scrolling in Firefox */
+.glass-modal {
+    background-color: var(--glass-surface-strong);
+    border-color: var(--glass-border);
+    box-shadow:
+        0 28px 64px -20px rgba(0, 0, 0, 0.85),
+        0 4px 20px -6px rgba(244, 182, 200, 0.10),
+        inset 0 1px 0 0 rgba(255, 240, 245, 0.12);
+}
+
+.glass-pill {
+    background-color: rgba(20, 16, 23, 0.72);
+    border-color: var(--glass-border);
+    backdrop-filter: var(--glass-blur);
+    box-shadow: var(--shadow-pill);
+}
+
+.glass-pill:hover {
+    background-color: rgba(244, 182, 200, 0.14);
+    border-color: var(--glass-border-hover);
+    box-shadow: var(--shadow-pill-active);
+}
+
+.glass-input {
+    background-color: rgba(26, 21, 30, 0.72);
+    border-color: var(--glass-border);
+    box-shadow: var(--shadow-pill);
+}
+
+.glass-input:focus-within,
+.glass-input:focus {
+    background-color: rgba(32, 25, 37, 0.88);
+    border-color: var(--glass-border-active);
+    box-shadow:
+        0 14px 36px -14px rgba(0, 0, 0, 0.78),
+        0 0 0 3px rgba(244, 182, 200, 0.12),
+        inset 0 1px 0 0 rgba(255, 240, 245, 0.14);
+}
+
+/* Flat borderless controls used inside modals & panels */
+.panel-input {
+    background-color: rgba(255, 245, 248, 0.055);
+    border: 1px solid transparent;
+}
+
+.panel-input:focus,
+.panel-input:focus-within {
+    background-color: rgba(244, 182, 200, 0.10);
+    border-color: rgba(244, 182, 200, 0.32);
+}
+
+.panel-item {
+    background-color: rgba(255, 245, 248, 0.04);
+    border: none;
+}
+
+.panel-item:hover {
+    background-color: rgba(244, 182, 200, 0.14);
+}
+
+.panel-item-active {
+    background-color: rgba(244, 182, 200, 0.22);
+    border: none;
+}
+
+.panel-track {
+    background-color: rgba(255, 245, 248, 0.045);
+    border: none;
+}
+
+/* Crisp porcelain clock digits */
+.sakura-clock-digits {
+    color: var(--color-text-primary);
+    font-family: var(--font-display);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.04em;
+    line-height: 1;
+}
+
+/* Smooth per-digit tick animation when second/minute changes */
+@keyframes digit-tick {
+    from {
+        opacity: 0.45;
+        transform: translate3d(0, 6px, 0);
     }
-    40%, 48% {
-        opacity: 0.085;
-        transform: translate3d(0, -3px, 0) scale(1.018);
-    }
-    52% {
-        opacity: 0.082;
-        transform: translate3d(0, -2px, 0) scale(1.015);
-    }
-    90% {
-        opacity: 0.038;
-        transform: translate3d(0, 0, 0) scale(1.002);
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
     }
 }
 
-@keyframes backlight-pulse {
-    0%, 100% {
-        opacity: 0.22;
-        transform: translate3d(0, 0, 0) scale(0.96);
+.animate-digit-tick {
+    display: inline-block;
+    animation: digit-tick 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* --- Subtle Staggered Entrance --- */
+@keyframes hero-enter {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 10px, 0);
     }
-    45%, 55% {
-        opacity: 0.42;
-        transform: translate3d(0, 0, 0) scale(1.06);
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+.animate-enter {
+    animation: hero-enter 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-enter-delay-1 {
+    animation: hero-enter 0.42s cubic-bezier(0.16, 1, 0.3, 1) 70ms both;
+}
+
+.animate-enter-delay-2 {
+    animation: hero-enter 0.42s cubic-bezier(0.16, 1, 0.3, 1) 140ms both;
+}
+
+/* --- Popover & Modal Enter/Exit Animations --- */
+@keyframes fade-in-up {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 6px, 0) scale(0.985);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
+@keyframes fade-out-down {
+    from {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: translate3d(0, 4px, 0) scale(0.985);
+    }
+}
+
+@keyframes backdrop-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes backdrop-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+.animate-fade-in {
+    animation: fade-in-up 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-fade-out {
+    animation: fade-out-down 0.14s cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+.animate-backdrop-in {
+    animation: backdrop-in 0.18s ease-out both;
+}
+
+.animate-backdrop-out {
+    animation: backdrop-out 0.14s ease-in both;
+}
+
+/* --- Sakura Floating Petals & Gentle Branch Sway --- */
+@keyframes petal-drift-a {
+    0% {
+        transform: translate3d(0, -10vh, 0) rotate(0deg);
+        opacity: 0;
+    }
+    12% { opacity: 0.72; }
+    50% {
+        transform: translate3d(42px, 46vh, 0) rotate(140deg);
+    }
+    88% { opacity: 0.58; }
+    100% {
+        transform: translate3d(-18px, 108vh, 0) rotate(290deg);
+        opacity: 0;
+    }
+}
+
+@keyframes petal-drift-b {
+    0% {
+        transform: translate3d(0, -10vh, 0) rotate(20deg);
+        opacity: 0;
+    }
+    14% { opacity: 0.62; }
+    52% {
+        transform: translate3d(-48px, 48vh, 0) rotate(-130deg);
+    }
+    86% { opacity: 0.52; }
+    100% {
+        transform: translate3d(26px, 108vh, 0) rotate(-260deg);
+        opacity: 0;
+    }
+}
+
+@keyframes branch-sway {
+    0%, 100% { transform: rotate(0deg); }
+    50% { transform: rotate(1.1deg); }
+}
+
+.sakura-branch-sway-tl {
+    transform-origin: top left;
+    animation: branch-sway 11s ease-in-out infinite;
+}
+
+.sakura-branch-sway-br {
+    transform-origin: bottom right;
+    animation: branch-sway 13s ease-in-out infinite reverse;
+}
+
+.sakura-petal-a {
+    animation-name: petal-drift-a;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+}
+
+.sakura-petal-b {
+    animation-name: petal-drift-b;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+}
+
+/* --- Subtle Watermark Breathing --- */
+@keyframes watermark-breath {
+    0%, 100% {
+        opacity: 0.05;
+        transform: translate3d(0, 0, 0);
+    }
+    50% {
+        opacity: 0.1;
+        transform: translate3d(0, -2px, 0);
     }
 }
 
 .animate-watermark-breath {
-    animation: watermark-breath 8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-    will-change: transform, opacity;
-}
-
-.animate-backlight-pulse {
-    animation: backlight-pulse 8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-    will-change: transform, opacity;
+    animation: watermark-breath 9s ease-in-out infinite;
 }
 
 .watermark-static {
-    opacity: 0.06;
-    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.07;
 }
 
 /* --- Input Validation Shake Animation --- */
 @keyframes shake {
-    0%, 100% {
-        transform: translate3d(0, 0, 0);
-    }
-    20%, 60% {
-        transform: translate3d(-6px, 0, 0);
-    }
-    40%, 80% {
-        transform: translate3d(6px, 0, 0);
-    }
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    20%, 60% { transform: translate3d(-5px, 0, 0); }
+    40%, 80% { transform: translate3d(5px, 0, 0); }
 }
 
 .animate-shake {
     animation: shake 0.25s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
 }
 
-/* --- Accessibility & Battery Saver Optimization --- */
+/* Dark plum vignette over custom wallpapers */
+.wallpaper-vignette {
+    background:
+        radial-gradient(ellipse at center, rgba(17, 14, 19, 0.62) 0%, rgba(17, 14, 19, 0.48) 52%, rgba(17, 14, 19, 0.78) 100%);
+}
+
+/* --- Complete Reduced Motion Compliance --- */
 @media (prefers-reduced-motion: reduce) {
     .animate-watermark-breath,
-    .animate-backlight-pulse {
+    .animate-shake,
+    .animate-fade-in,
+    .animate-fade-out,
+    .animate-backdrop-in,
+    .animate-backdrop-out,
+    .animate-enter,
+    .animate-enter-delay-1,
+    .animate-enter-delay-2,
+    .animate-digit-tick,
+    .sakura-branch-sway-tl,
+    .sakura-branch-sway-br,
+    .sakura-petal-a,
+    .sakura-petal-b,
+    .animate-pulse,
+    .animate-spin {
         animation: none !important;
-        opacity: 0.05 !important;
+    }
+
+    .animate-watermark-breath {
+        opacity: 0.045 !important;
         transform: none !important;
     }
-    .animate-shake {
-        animation: none !important;
+
+    *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
     }
 }

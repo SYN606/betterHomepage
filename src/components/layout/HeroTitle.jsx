@@ -1,93 +1,84 @@
-import { createSignal, onCleanup, onMount, Show } from "solid-js";
+import { createEffect, createSignal, onCleanup, Show } from "solid-js";
+import {
+  clockHourFormat,
+  getClockDisplayParts,
+  getTimePartsInTimezone,
+  heroName,
+  readJsonStorage,
+  selectedTimezone,
+  setHeroName,
+  showSeconds,
+  subscribeClock,
+  writeJsonStorage,
+} from "../../features";
 
 const GREETINGS = {
   morning: [
     "Good Morning",
     "A fresh start",
-    "New day, new focus",
-    "Let’s begin",
     "Morning calm",
-    "Time to get started",
-    "Another day ahead",
-    "Early focus",
-    "Slow and steady",
-    "Fresh perspectives",
+    "New day, new focus",
+    "Early stillness",
   ],
   afternoon: [
     "Good Afternoon",
     "Stay focused",
-    "Making progress",
-    "Keep going",
-    "Midday momentum",
-    "Still time left",
-    "Focused hours",
-    "Keep the flow",
-    "On track",
     "Steady pace",
+    "Focused hours",
+    "Midday calm",
   ],
   evening: [
     "Good Evening",
-    "Time to slow down",
-    "Wrapping up",
     "Evening calm",
-    "Almost done",
-    "Gentle pace",
-    "End of the day",
-    "Take it easy",
+    "Time to slow down",
     "Soft focus",
-    "Reflect & unwind",
+    "Gentle pace",
   ],
   night: [
-    "Quiet hours",
-    "Focus mode",
-    "Working late?",
     "Good Night",
-    "Late hours",
-    "Night focus",
-    "Still here",
-    "Silent time",
+    "Quiet hours",
+    "Stillness",
     "After hours",
-    "Midnight thoughts",
+    "Late focus",
   ],
 };
 
 export default function HeroTitle() {
-  const [name, setName] = createSignal(
-    typeof localStorage !== "undefined"
-      ? localStorage.getItem("heroName") || ""
-      : ""
-  );
+  const [draftName, setDraftName] = createSignal("");
   const [editing, setEditing] = createSignal(false);
   const [greeting, setGreeting] = createSignal("");
-  const [time, setTime] = createSignal("");
+  const [clock, setClock] = createSignal({
+    hours: "00",
+    minutes: "00",
+    seconds: "00",
+    period: "AM",
+    dateLabel: "",
+  });
 
-  function getPeriod() {
-    const hour = new Date().getHours();
+  let isCancelling = false;
+  let lastPeriod = null;
+  let lastDateKey = null;
+
+  function getPeriod(hour) {
     if (hour >= 5 && hour < 12) return "morning";
     if (hour >= 12 && hour < 17) return "afternoon";
     if (hour >= 17 && hour < 21) return "evening";
     return "night";
   }
 
-  function getFormattedTime() {
-    return new Date().toLocaleTimeString([], {
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-  }
-
-  function updateGreeting(force = false) {
-    const currentPeriod = getPeriod();
-    const today = new Date().toISOString().slice(0, 10);
+  function updateGreeting(date = new Date(), tz = "", force = false) {
+    const { hour, dateKey: today } = getTimePartsInTimezone(date, tz);
+    const currentPeriod = getPeriod(hour);
     const storageKey = "heroGreetingCache";
 
-    let cached = null;
-    try {
-      cached = JSON.parse(localStorage.getItem(storageKey) || "null");
-    } catch {
-      // storage access safety
+    if (!force && currentPeriod === lastPeriod && today === lastDateKey && greeting()) {
+      return;
     }
 
+    lastPeriod = currentPeriod;
+    lastDateKey = today;
+
+    const cached = readJsonStorage(storageKey, null);
     if (!force && cached && cached.date === today && cached.period === currentPeriod && cached.text) {
       setGreeting(cached.text);
       return;
@@ -95,125 +86,142 @@ export default function HeroTitle() {
 
     const options = GREETINGS[currentPeriod];
     const selected = options[Math.floor(Math.random() * options.length)];
-    try {
-      localStorage.setItem(
-        storageKey,
-        JSON.stringify({ date: today, period: currentPeriod, text: selected })
-      );
-    } catch {
-      // storage access safety
-    }
-
+    writeJsonStorage(storageKey, { date: today, period: currentPeriod, text: selected });
     setGreeting(selected);
   }
 
-  function commitName(value) {
-    const trimmed = value.trim();
-    setName(trimmed);
-    try {
-      localStorage.setItem("heroName", trimmed);
-    } catch {
-      // storage safety
-    }
+  function startEditing() {
+    isCancelling = false;
+    setDraftName(heroName());
+    setEditing(true);
   }
 
-  onMount(() => {
-    const updateClock = () => {
-      const next = getFormattedTime();
-      if (next !== time()) {
-        setTime(next);
-      }
-    };
+  function commitName(value) {
+    setHeroName(value);
+    setEditing(false);
+  }
 
-    updateClock();
-    updateGreeting(false);
+  function cancelEditing() {
+    isCancelling = true;
+    setEditing(false);
+  }
 
-    // Check every second to synchronize precisely with analog clock at :00 roll-over
-    const clockInterval = setInterval(updateClock, 1000);
+  createEffect(() => {
+    const tz = selectedTimezone();
+    const format = clockHourFormat();
 
-    const greetingInterval = setInterval(() => {
-      updateGreeting(false);
-    }, 15 * 60 * 1000);
-
-    const handleVisibility = () => {
-      if (document.visibilityState === "visible") {
-        updateClock();
-        updateGreeting(false);
-      }
-    };
-
-    document.addEventListener("visibilitychange", handleVisibility);
-
-    onCleanup(() => {
-      clearInterval(clockInterval);
-      clearInterval(greetingInterval);
-      document.removeEventListener("visibilitychange", handleVisibility);
+    const unsubscribe = subscribeClock((now) => {
+      setClock(getClockDisplayParts(now, tz, format));
+      updateGreeting(now, tz, false);
     });
+
+    onCleanup(unsubscribe);
   });
 
   const getGreetingText = () => {
-    const trimmed = name()?.trim();
+    const trimmed = heroName().trim();
     return trimmed ? `${greeting()}, ${trimmed}` : greeting();
   };
 
   return (
-    <section class="flex w-full flex-col items-center justify-center gap-3 px-4 text-center select-none">
-      {/* Dynamic Digital Clock - Fine-grained update touches only this text node */}
-      <div
-        style={{
-          "font-family": "var(--font-mono)",
-          "font-variant-numeric": "tabular-nums",
-        }}
-        class="text-xs md:text-sm font-semibold tracking-[0.25em] text-text-muted uppercase drop-shadow-md"
-      >
-        {time()}
-      </div>
-
-      {/* Liquid Glass Greeting Box / Name Input */}
+    <section class="animate-enter flex w-full flex-col items-center justify-center gap-3 px-4 text-center select-none">
+      {/* Subtle Minimalist Greeting Line (click to edit name) */}
       <Show
         when={editing()}
         fallback={
-          <div
-            onClick={() => setEditing(true)}
+          <button
+            type="button"
+            onClick={startEditing}
             title="Click to set or change your name"
-            style={{
-              "background-color": "transparent",
-              "border-color": "var(--glass-border)",
-              "backdrop-filter": "var(--glass-blur)",
-              "font-family": "var(--font-display)",
-            }}
-            class="w-full max-w-[640px] cursor-pointer rounded-full border-[0.5px] px-8 py-3.5 text-center text-2xl md:text-3xl font-semibold text-text-primary transition-all duration-300 hover:scale-[1.01] hover:border-white/30 hover:bg-white/5"
+            aria-label={`${getGreetingText()}. Activate to edit your name.`}
+            class="cursor-pointer rounded-full px-4 py-1 text-sm font-medium tracking-[0.14em] text-text-muted uppercase transition-colors hover:bg-primary-soft/60 hover:text-text-primary"
           >
             {getGreetingText()}
-          </div>
+          </button>
         }
       >
         <input
+          type="text"
           autofocus
-          value={name()}
+          value={draftName()}
           placeholder="Enter your name"
-          onInput={(e) => setName(e.currentTarget.value)}
+          aria-label="Your display name"
+          onInput={(e) => setDraftName(e.currentTarget.value)}
           onBlur={(e) => {
-            commitName(e.currentTarget.value);
-            setEditing(false);
+            if (!isCancelling) commitName(e.currentTarget.value);
+            isCancelling = false;
           }}
           onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              commitName(e.currentTarget.value);
-              setEditing(false);
-            } else if (e.key === "Escape") {
-              setEditing(false);
-            }
+            if (e.key === "Enter") commitName(e.currentTarget.value);
+            else if (e.key === "Escape") cancelEditing();
           }}
-          style={{
-            "background-color": "rgba(255, 255, 255, 0.03)",
-            "border-color": "var(--glass-border-hover)",
-            "backdrop-filter": "var(--glass-blur)",
-            "font-family": "var(--font-display)",
-          }}
-          class="w-full max-w-[640px] rounded-full border-[0.5px] px-8 py-3.5 text-center text-2xl md:text-3xl font-semibold text-text-primary placeholder:text-text-muted outline-none transition-all duration-300 focus:border-white/30"
+          class="panel-input w-64 max-w-[90vw] rounded-full px-4 py-1 text-center text-sm font-medium text-text-primary placeholder:text-text-muted outline-none"
         />
       </Show>
+
+      {/* Centerpiece Large Digital Sakura Clock */}
+      <div class="flex items-end justify-center gap-3 sm:gap-4" aria-live="off">
+        <h1
+          class="sakura-clock-digits flex items-baseline font-light"
+          style={{ "font-size": "clamp(3.75rem, 11.5vw, 7.25rem)" }}
+        >
+          <span>{clock().hours}</span>
+          <span
+            class="mx-0.5 sm:mx-1 font-extralight"
+            style={{ color: "var(--color-rose-gold)" }}
+          >
+            :
+          </span>
+          <Show when={clock().minutes} keyed>
+            {(m) => <span class="animate-digit-tick">{m}</span>}
+          </Show>
+        </h1>
+
+        {/* Seconds + AM/PM Vertical Stack */}
+        <Show when={showSeconds() || clock().period}>
+          <div class="flex flex-col items-start justify-end gap-1.5 pb-2 sm:pb-3.5">
+            <Show when={clock().period}>
+              <span
+                class="rounded-full px-2.5 py-0.5 text-[11px] font-semibold tracking-[0.16em] uppercase"
+                style={{
+                  "background-color": "var(--color-primary-soft)",
+                  color: "var(--color-primary-deep)",
+                }}
+              >
+                {clock().period}
+              </span>
+            </Show>
+
+            <Show when={showSeconds()}>
+              <Show when={clock().seconds} keyed>
+                {(s) => (
+                  <span
+                    class="animate-digit-tick font-mono text-xl sm:text-2xl font-normal leading-none text-text-muted"
+                    style={{ "font-variant-numeric": "tabular-nums" }}
+                  >
+                    {s}
+                  </span>
+                )}
+              </Show>
+            </Show>
+          </div>
+        </Show>
+      </div>
+
+      {/* Minimalist Date Display with Delicate Rose-Gold Dividers */}
+      <div class="flex items-center justify-center gap-3 pt-0.5">
+        <span
+          class="hidden sm:inline-block h-px w-8"
+          style={{ "background-color": "rgba(200, 155, 150, 0.42)" }}
+        />
+        <p class="text-sm sm:text-[15px] font-medium tracking-[0.12em] text-text-secondary">
+          {clock().dateLabel}
+        </p>
+        <span
+          class="hidden sm:inline-block h-px w-8"
+          style={{ "background-color": "rgba(200, 155, 150, 0.42)" }}
+        />
+      </div>
     </section>
   );
 }

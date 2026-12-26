@@ -9,9 +9,6 @@ export default defineConfig({
   base: "./",
 
   optimizeDeps: {
-    esbuildOptions: {
-      jsx: "preserve",
-    },
     rolldownOptions: {
       transform: {
         jsx: "preserve",

@@ -1,3 +1,5 @@
+const CURRENT_YEAR = new Date().getFullYear();
+
 export const DORK_CATEGORIES = [
   {
     id: "scope",
@@ -31,15 +33,15 @@ export const DORK_CATEGORIES = [
       { label: "-exclude", value: "-", desc: "Exclude word from results" },
       { label: "OR", value: " OR ", desc: "Logical OR operator" },
       { label: "AND", value: " AND ", desc: "Logical AND operator" },
-      { label: "after:2024", value: "after:2024", desc: "Results after year/date" },
-      { label: "before:2024", value: "before:2024", desc: "Results before year/date" },
+      { label: `after:${CURRENT_YEAR - 1}`, value: `after:${CURRENT_YEAR - 1}`, desc: "Results after year/date" },
+      { label: `before:${CURRENT_YEAR}`, value: `before:${CURRENT_YEAR}`, desc: "Results before year/date" },
     ],
   },
   {
     id: "dev",
     title: "Dev & Code",
     items: [
-      { label: "GitHub Leaks", value: "site:github.com", desc: "Search GitHub code" },
+      { label: "GitHub Code", value: "site:github.com", desc: "Search GitHub code" },
       { label: "Gist Code", value: "site:gist.github.com", desc: "Search GitHub Gists" },
       { label: "StackOverflow", value: "site:stackoverflow.com", desc: "Search Stack Overflow" },
       { label: "API Keys", value: 'intext:"api_key" OR intext:"apikey"', desc: "Exposed API key patterns" },

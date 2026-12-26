@@ -7,8 +7,9 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
+    "test": "bun test",
     "preview": "vite preview",
-    "package": "web-ext build --source-dir extension --overwrite-dest",
+    "package": "vite build && web-ext build --source-dir extension --overwrite-dest",
     "package:lint": "web-ext lint --source-dir extension"
   },
   "dependencies": {

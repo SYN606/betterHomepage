@@ -1,5 +1,6 @@
-import { createEffect, createSignal } from "solid-js";
+import { createSignal } from "solid-js";
 import { SEARCH_ENGINES, ENGINE_KEYS } from "../utils/searchEngines";
+import { readStorage, writeStorage } from "../utils/storage";
 
 // Precomputed static array of all engines to avoid recreating arrays on every render
 const ALL_ENGINES = ENGINE_KEYS.map((key) => ({
@@ -7,35 +8,26 @@ const ALL_ENGINES = ENGINE_KEYS.map((key) => ({
   ...SEARCH_ENGINES[key],
 }));
 
-export default function useSearchEngine(defaultKey = "duckduckgo") {
-  const getInitialEngine = () => {
-    try {
-      if (typeof localStorage !== "undefined") {
-        const saved = localStorage.getItem("searchEngineKey");
-        if (saved && SEARCH_ENGINES[saved]) return saved;
-      }
-    } catch {
-      // Storage access safety
-    }
-    return SEARCH_ENGINES[defaultKey] ? defaultKey : "duckduckgo";
-  };
+const getInitialEngine = (defaultKey = "duckduckgo") => {
+  const saved = readStorage("searchEngineKey");
+  if (saved && SEARCH_ENGINES[saved]) return saved;
+  return SEARCH_ENGINES[defaultKey] ? defaultKey : "duckduckgo";
+};
 
-  const [engineKey, setEngineKey] = createSignal(getInitialEngine());
+// Shared module-level signal so SearchBar and SettingsModal stay in sync immediately
+const [sharedEngineKey, setSharedEngineKey] = createSignal(getInitialEngine());
 
-  // Persist engine selection
-  createEffect(() => {
-    const key = engineKey();
-    try {
-      localStorage.setItem("searchEngineKey", key);
-    } catch {
-      // Storage access safety
-    }
-  });
+const setEngineKey = (next) => {
+  const key = SEARCH_ENGINES[next] ? next : "duckduckgo";
+  setSharedEngineKey(key);
+  writeStorage("searchEngineKey", key);
+};
 
+export default function useSearchEngine() {
   return {
-    engineKey,
+    engineKey: sharedEngineKey,
     setEngineKey,
-    engine: () => SEARCH_ENGINES[engineKey()] || SEARCH_ENGINES["duckduckgo"],
+    engine: () => SEARCH_ENGINES[sharedEngineKey()] || SEARCH_ENGINES.duckduckgo,
     allEngines: () => ALL_ENGINES,
   };
 }

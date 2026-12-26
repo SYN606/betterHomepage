@@ -1,8 +1,10 @@
 (function () {
   try {
-    var theme = localStorage.getItem("activeMode") || "emerald";
-    if (theme && theme !== "default") {
-      document.documentElement.setAttribute("data-theme", theme);
+    var theme = localStorage.getItem("activeMode") || "blossom";
+    if (theme === "cyberpunk") {
+      document.documentElement.setAttribute("data-theme", "cyberpunk");
+    } else {
+      document.documentElement.removeAttribute("data-theme");
     }
     var bg = localStorage.getItem("bgMode");
     if (bg === "wallpaper") {

@@ -1,13 +1,16 @@
-import { createSignal, onMount, Show, lazy } from "solid-js";
+import { createSignal, lazy, onMount, Show, Suspense } from "solid-js";
 import {
   AnalogWatch,
   CybermindWatermark,
   GoogleServices,
   HeroTitle,
   PinnedShortcuts,
+  SakuraBackdrop,
   SearchBar,
+  SettingsMenu,
   ThemeManager,
 } from "./components";
+import { readStorage, writeStorage } from "./features";
 
 const OnboardingModal = lazy(() => import("./components/common/OnboardingModal"));
 
@@ -15,39 +18,46 @@ export default function App() {
   const [showOnboarding, setShowOnboarding] = createSignal(false);
 
   onMount(() => {
-    const hasOnboarded = localStorage.getItem("hasOnboarded");
-    if (!hasOnboarded) {
+    if (!readStorage("hasOnboarded")) {
       setShowOnboarding(true);
     }
   });
 
   const closeOnboarding = () => {
-    localStorage.setItem("hasOnboarded", "true");
+    writeStorage("hasOnboarded", "true");
     setShowOnboarding(false);
   };
 
   return (
-    <main class="relative min-h-screen w-full overflow-hidden text-text-primary">
-      {/* Dynamic Background & Combined Theme System */}
+    <main class="relative min-h-screen w-full overflow-x-hidden text-text-primary">
+      {/* Dynamic Background: Sakura Artwork + Optional Watch Dial + Wallpapers */}
       <ThemeManager />
+      <SakuraBackdrop />
       <AnalogWatch />
       <CybermindWatermark />
 
       {/* Modals */}
       <Show when={showOnboarding()}>
-        <OnboardingModal onClose={closeOnboarding} />
+        <Suspense fallback={null}>
+          <OnboardingModal onClose={closeOnboarding} />
+        </Suspense>
       </Show>
 
-      {/* Navigation Docks & Widgets */}
-      <PinnedShortcuts />
+      {/* Top Corner Symmetry: Settings (Left) & Google Services (Right) */}
+      <div class="animate-enter-delay-2 fixed top-6 left-6 z-30">
+        <SettingsMenu onOpenSetup={() => setShowOnboarding(true)} />
+      </div>
 
-      <div class="fixed top-6 right-6 z-20">
+      <div class="animate-enter-delay-2 fixed top-6 right-6 z-30">
         <GoogleServices />
       </div>
 
-      {/* Hero Content Section */}
-      <section class="relative z-10 flex min-h-screen flex-col items-center justify-center px-6">
-        <div class="w-full max-w-3xl space-y-6 text-center">
+      {/* Navigation Dock */}
+      <PinnedShortcuts />
+
+      {/* Central Clock & Minimal Search Experience */}
+      <section class="relative z-10 flex min-h-screen flex-col items-center justify-center px-6 py-16 max-sm:pb-36">
+        <div class="flex w-full max-w-3xl flex-col items-center space-y-6 text-center">
           <HeroTitle />
           <SearchBar />
         </div>

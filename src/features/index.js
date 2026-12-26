@@ -1,5 +1,6 @@
 // Config & Definitions
 export { DORK_CATEGORIES } from "./config/dorks";
+export { COMMAND_DEFINITIONS, COMMAND_MAP } from "./config/commands";
 
 // Search Logic & Intelligence
 export {
@@ -14,7 +15,10 @@ export {
   COMMAND_PREFIXES,
   isCommandInput,
   isLikelyUrl,
+  isValidIPv4,
+  isValidIPv4Subnet,
   normalizeUrl,
+  normalizeUrlKey,
 } from "./utils/inputUtils";
 
 export {
@@ -22,22 +26,56 @@ export {
   ENGINE_KEYS,
 } from "./utils/searchEngines";
 
+// Shared Platform Utilities
+export {
+  readStorage,
+  writeStorage,
+  removeStorage,
+  readJsonStorage,
+  writeJsonStorage,
+} from "./utils/storage";
+
+export {
+  subscribeClock,
+  getLocalDateKey,
+  getTimePartsInTimezone,
+  formatTimeInTimezone,
+  getClockDisplayParts,
+} from "./utils/clock";
+export { getExtensionUrl, openUrl, openUrls } from "./utils/browserApi";
+export { saveWallpaperData, loadWallpaperData, clearWallpaperData } from "./utils/wallpaperStore";
+
 // Theme & Background State
 export {
   activeTheme,
   setActiveTheme,
+  heroName,
+  setHeroName,
+  clockHourFormat,
+  setClockHourFormat,
+  showSeconds,
+  setShowSeconds,
   bgMode,
   setBgMode,
   breathingEnabled,
   setBreathingEnabled,
   watermarkStyle,
   setWatermarkStyle,
+  watermarkText,
+  setWatermarkText,
+  selectedTimezone,
+  setSelectedTimezone,
   analogClockEnabled,
   setAnalogClockEnabled,
   backgroundUrl,
   setBackgroundUrl,
+  wallpaperError,
+  setWallpaperError,
+  wallpaperLoading,
+  hydrateUploadedWallpaper,
   fetchRandomWallpaper,
 } from "./utils/themeState";
 
 // Custom Hooks
 export { default as useSearchEngine } from "./hooks/useSearchEngine";
+export { default as usePresence } from "./hooks/usePresence";

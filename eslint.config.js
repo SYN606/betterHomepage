@@ -11,6 +11,7 @@ export default defineConfig([
       ecmaVersion: 2022,
       globals: {
         ...globals.browser,
+        browser: "readonly",
         chrome: "readonly",
       },
       parserOptions: {
