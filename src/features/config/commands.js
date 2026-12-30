@@ -1,4 +1,10 @@
+import { SEARCH_ENGINES } from "../utils/searchEngines";
+
 // Single source of truth for all quick command prefixes, metadata, and URL builders
+const fromEngine = (key) => (query) => {
+  const engine = SEARCH_ENGINES[key];
+  return query ? `${engine.url}${encodeURIComponent(query)}` : engine.homeUrl;
+};
 
 export const COMMAND_DEFINITIONS = [
   {
@@ -6,30 +12,21 @@ export const COMMAND_DEFINITIONS = [
     prefixes: ["yt"],
     badge: "YouTube",
     color: "#d8dee6",
-    buildUrl: (query) =>
-      query
-        ? `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`
-        : "https://www.youtube.com",
+    buildUrl: fromEngine("youtube"),
   },
   {
     id: "wikipedia",
     prefixes: ["wiki"],
     badge: "Wikipedia",
     color: "#e2e7ee",
-    buildUrl: (query) =>
-      query
-        ? `https://en.wikipedia.org/wiki/Special:Search?search=${encodeURIComponent(query)}`
-        : "https://en.wikipedia.org",
+    buildUrl: fromEngine("wikipedia"),
   },
   {
     id: "maps",
     prefixes: ["map", "maps"],
     badge: "Google Maps",
     color: "#cfd6df",
-    buildUrl: (query) =>
-      query
-        ? `https://www.google.com/maps/search/${encodeURIComponent(query)}`
-        : "https://maps.google.com",
+    buildUrl: fromEngine("maps"),
   },
   {
     id: "gmail",
@@ -43,20 +40,14 @@ export const COMMAND_DEFINITIONS = [
     prefixes: ["gh"],
     badge: "GitHub",
     color: "#e2e7ee",
-    buildUrl: (query) =>
-      query
-        ? `https://github.com/search?q=${encodeURIComponent(query)}`
-        : "https://github.com",
+    buildUrl: fromEngine("github"),
   },
   {
     id: "reddit",
     prefixes: ["r", "reddit"],
     badge: "Reddit",
     color: "#c4ccd7",
-    buildUrl: (query) =>
-      query
-        ? `https://www.reddit.com/search/?q=${encodeURIComponent(query)}`
-        : "https://www.reddit.com",
+    buildUrl: fromEngine("reddit"),
   },
   {
     id: "npm",

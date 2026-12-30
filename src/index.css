@@ -332,6 +332,20 @@ body {
     border: none;
 }
 
+.glass-card {
+    background-color: var(--glass-surface-subtle);
+    border-color: var(--glass-border);
+}
+
+.glass-card-hover {
+    background-color: transparent;
+}
+
+.glass-card-hover:hover {
+    background-color: var(--surface-hover);
+    border-color: var(--glass-border-hover);
+}
+
 /* Crisp porcelain clock digits */
 .sakura-clock-digits {
     color: var(--color-text-primary);
@@ -366,7 +380,7 @@ body {
     }
     to {
         opacity: 1;
-        transform: translate3d(0, 0, 0);
+        transform: none;
     }
 }
 
@@ -552,6 +566,11 @@ body {
     .animate-watermark-breath {
         opacity: 0.045 !important;
         transform: none !important;
+    }
+
+    .sakura-petal-a,
+    .sakura-petal-b {
+        top: var(--static-top, 22%) !important;
     }
 
     *, *::before, *::after {

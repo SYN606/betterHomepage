@@ -1,4 +1,4 @@
-import { createSignal, createEffect } from "solid-js";
+import { createEffect, createRoot, createSignal } from "solid-js";
 import { readStorage, writeStorage, removeStorage } from "./storage";
 import { loadWallpaperData, clearWallpaperData } from "./wallpaperStore";
 
@@ -89,36 +89,38 @@ export const hydrateUploadedWallpaper = async () => {
 };
 
 if (typeof window !== "undefined") {
-  createEffect(() => {
-    const current = normalizeTheme(activeTheme());
-    if (current === "blossom") {
-      document.documentElement.removeAttribute("data-theme");
-    } else {
-      document.documentElement.setAttribute("data-theme", current);
-    }
-    writeStorage("activeMode", current);
-  });
+  createRoot(() => {
+    createEffect(() => {
+      const current = normalizeTheme(activeTheme());
+      if (current === "blossom") {
+        document.documentElement.removeAttribute("data-theme");
+      } else {
+        document.documentElement.setAttribute("data-theme", current);
+      }
+      writeStorage("activeMode", current);
+    });
 
-  createEffect(() => {
-    const mode = bgMode();
-    if (mode === "wallpaper") {
-      document.documentElement.setAttribute("data-bg-mode", "wallpaper");
-    } else {
-      document.documentElement.removeAttribute("data-bg-mode");
-    }
-    writeStorage("bgMode", mode);
-  });
+    createEffect(() => {
+      const mode = bgMode();
+      if (mode === "wallpaper") {
+        document.documentElement.setAttribute("data-bg-mode", "wallpaper");
+      } else {
+        document.documentElement.removeAttribute("data-bg-mode");
+      }
+      writeStorage("bgMode", mode);
+    });
 
-  createEffect(() => {
-    writeStorage("breathingEnabled", breathingEnabled().toString());
-  });
+    createEffect(() => {
+      writeStorage("breathingEnabled", breathingEnabled().toString());
+    });
 
-  createEffect(() => {
-    writeStorage("watermarkStyle", watermarkStyle());
-  });
+    createEffect(() => {
+      writeStorage("watermarkStyle", watermarkStyle());
+    });
 
-  createEffect(() => {
-    writeStorage("analogClockEnabled", analogClockEnabled().toString());
+    createEffect(() => {
+      writeStorage("analogClockEnabled", analogClockEnabled().toString());
+    });
   });
 }
 
@@ -141,7 +143,6 @@ export const fetchRandomWallpaper = async () => {
       writeStorage("bgImage", response.url);
       writeStorage("bgProvider", "picsum");
       writeStorage("bgTimestamp", Date.now().toString());
-      writeStorage("bgMode", "wallpaper");
       clearWallpaperData();
       return true;
     } catch {

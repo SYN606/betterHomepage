@@ -34,6 +34,7 @@ export default function ThemeManager() {
     if (target === layerUrl()) return;
 
     let cancelled = false;
+    let transitionTimer = null;
     setNextLoaded(false);
     setNextUrl(target);
 
@@ -41,7 +42,7 @@ export default function ThemeManager() {
     img.onload = () => {
       if (cancelled) return;
       setNextLoaded(true);
-      setTimeout(() => {
+      transitionTimer = setTimeout(() => {
         if (cancelled) return;
         setLayerUrl(target);
         setNextUrl("");
@@ -58,6 +59,7 @@ export default function ThemeManager() {
 
     onCleanup(() => {
       cancelled = true;
+      if (transitionTimer !== null) clearTimeout(transitionTimer);
     });
   });
 

@@ -1,11 +1,25 @@
 const subscribers = new Set();
+const formatterCache = new Map();
 let timeoutId = null;
 let visibilityAttached = false;
+
+function getCachedFormatter(key, locale, options) {
+  let formatter = formatterCache.get(key);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(locale, options);
+    formatterCache.set(key, formatter);
+  }
+  return formatter;
+}
 
 function notifyAll() {
   const now = new Date();
   for (const listener of subscribers) {
-    listener(now);
+    try {
+      listener(now);
+    } catch {
+      // Isolate subscriber errors so remaining listeners and ticks continue
+    }
   }
 }
 
@@ -84,7 +98,7 @@ export function getTimePartsInTimezone(date = new Date(), timeZone = "") {
   }
 
   try {
-    const formatter = new Intl.DateTimeFormat("en-CA", {
+    const formatter = getCachedFormatter(`parts|${timeZone}`, "en-CA", {
       timeZone,
       year: "numeric",
       month: "2-digit",
@@ -114,21 +128,6 @@ export function getTimePartsInTimezone(date = new Date(), timeZone = "") {
   }
 }
 
-export function formatTimeInTimezone(date = new Date(), timeZone = "") {
-  const options = {
-    hour: "2-digit",
-    minute: "2-digit",
-  };
-  if (timeZone) {
-    try {
-      return new Intl.DateTimeFormat([], { ...options, timeZone }).format(date);
-    } catch {
-      // Fallback to local timezone below
-    }
-  }
-  return date.toLocaleTimeString([], options);
-}
-
 /**
  * Returns formatted clock digits, AM/PM indicator, and minimalist date string
  * for the selected IANA timezone and 12h/24h preference.
@@ -156,10 +155,11 @@ export function getClockDisplayParts(
     year: "numeric",
   };
   try {
-    dateLabel = new Intl.DateTimeFormat("en-US", {
+    const formatter = getCachedFormatter(`date|${timeZone}`, "en-US", {
       ...dateOptions,
       ...(timeZone ? { timeZone } : {}),
-    }).format(date);
+    });
+    dateLabel = formatter.format(date);
   } catch {
     dateLabel = date.toLocaleDateString("en-US", dateOptions);
   }

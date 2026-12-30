@@ -17,6 +17,7 @@ import {
   WikipediaIcon,
   YoutubeIcon,
 } from "../common/Icons";
+import ContainerPicker from "./ContainerPicker";
 import DorksMenu from "./DorksMenu";
 
 import {
@@ -62,6 +63,7 @@ export default function SearchBar() {
   let inputRef;
   let menuRef;
   let engineBtnRef;
+  let shakeTimer = null;
 
   const { engineKey, setEngineKey, engine, allEngines } =
     useSearchEngine("duckduckgo");
@@ -96,12 +98,20 @@ export default function SearchBar() {
     onCleanup(() => {
       document.removeEventListener("mousedown", handleOutsideClick);
       document.removeEventListener("keydown", handleGlobalKeyDown);
+      if (shakeTimer !== null) clearTimeout(shakeTimer);
     });
   });
 
   const triggerShake = () => {
-    setShake(true);
-    setTimeout(() => setShake(false), 250);
+    if (shakeTimer !== null) clearTimeout(shakeTimer);
+    setShake(false);
+    requestAnimationFrame(() => {
+      setShake(true);
+      shakeTimer = setTimeout(() => {
+        setShake(false);
+        shakeTimer = null;
+      }, 250);
+    });
   };
 
   const run = (manualQuery) => {
@@ -365,10 +375,11 @@ export default function SearchBar() {
           }}
           query={query()}
           engineKey={engineKey()}
-          engineName={engine()?.name || "Search"}
           onSwitchEngine={(key) => setEngineKey(key)}
           onInsert={insertDork}
         />
+
+        <ContainerPicker />
       </div>
     </section>
   );

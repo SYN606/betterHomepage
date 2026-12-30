@@ -39,11 +39,24 @@ export {
   subscribeClock,
   getLocalDateKey,
   getTimePartsInTimezone,
-  formatTimeInTimezone,
   getClockDisplayParts,
 } from "./utils/clock";
 export { getExtensionUrl, openUrl, openUrls } from "./utils/browserApi";
-export { saveWallpaperData, loadWallpaperData, clearWallpaperData } from "./utils/wallpaperStore";
+export {
+  DEFAULT_STORE_ID,
+  containers,
+  containersAvailable,
+  activeCookieStoreId,
+  setActiveCookieStoreId,
+  activeContainer,
+  initContainers,
+} from "./utils/containerState";
+export {
+  compressWallpaperFile,
+  saveWallpaperData,
+  loadWallpaperData,
+  clearWallpaperData,
+} from "./utils/wallpaperStore";
 
 // Theme & Background State
 export {

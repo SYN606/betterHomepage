@@ -70,10 +70,8 @@ export const normalizeUrl = (input) => {
     return value;
   }
 
-  if (
-    /^localhost(:\d+)?(\/.*)?$/i.test(value) ||
-    (IPV4_HOST_REGEX.test(value) && isValidIPv4(IPV4_HOST_REGEX.exec(value)[1]))
-  ) {
+  const ipMatch = IPV4_HOST_REGEX.exec(value);
+  if (/^localhost(:\d+)?(\/.*)?$/i.test(value) || (ipMatch && isValidIPv4(ipMatch[1]))) {
     return `http://${value}`;
   }
 

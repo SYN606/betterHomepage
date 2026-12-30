@@ -1,4 +1,5 @@
 import { createSignal, onCleanup, onMount, Show } from "solid-js";
+import { Portal } from "solid-js/web";
 import { CheckIcon, CopyIcon, HomeIcon, XIcon } from "./Icons";
 import { getExtensionUrl } from "../../features";
 
@@ -35,8 +36,9 @@ export default function OnboardingModal(props) {
   };
 
   return (
-    <div
-      class="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-black/62 p-4"
+    <Portal>
+      <div
+        class="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-black/62 p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="onboarding-title"
@@ -182,6 +184,7 @@ export default function OnboardingModal(props) {
           </button>
         </div>
       </div>
-    </div>
+      </div>
+    </Portal>
   );
 }

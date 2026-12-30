@@ -1,6 +1,67 @@
 const DB_NAME = "betterhomepage-media";
 const STORE_NAME = "wallpapers";
 const UPLOAD_KEY = "custom-upload";
+const DEFAULT_MAX_FILE_BYTES = 20 * 1024 * 1024;
+
+/**
+ * Validates, decodes, and downscales an uploaded image file to a JPEG data URL.
+ */
+export function compressWallpaperFile(
+  file,
+  {
+    maxBytes = DEFAULT_MAX_FILE_BYTES,
+    maxWidth = 1920,
+    maxHeight = 1080,
+    quality = 0.85,
+  } = {}
+) {
+  return new Promise((resolve, reject) => {
+    if (!file || !file.type?.startsWith("image/")) {
+      reject(new Error("Please select a valid image file."));
+      return;
+    }
+    if (file.size > maxBytes) {
+      reject(new Error("Image is too large (max 20 MB)."));
+      return;
+    }
+
+    const objectUrl = URL.createObjectURL(file);
+    const img = new window.Image();
+
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error("Could not decode the selected image."));
+    };
+
+    img.onload = () => {
+      try {
+        let w = img.width;
+        let h = img.height;
+        if (w > maxWidth || h > maxHeight) {
+          const ratio = Math.min(maxWidth / w, maxHeight / h);
+          w = Math.round(w * ratio);
+          h = Math.round(h * ratio);
+        }
+
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          reject(new Error("Canvas rendering is unavailable."));
+          return;
+        }
+
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      } finally {
+        URL.revokeObjectURL(objectUrl);
+      }
+    };
+
+    img.src = objectUrl;
+  });
+}
 
 function openDb() {
   return new Promise((resolve, reject) => {

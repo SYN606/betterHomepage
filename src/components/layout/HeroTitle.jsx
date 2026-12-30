@@ -58,6 +58,7 @@ export default function HeroTitle() {
   let isCancelling = false;
   let lastPeriod = null;
   let lastDateKey = null;
+  let nameInputRef;
 
   function getPeriod(hour) {
     if (hour >= 5 && hour < 12) return "morning";
@@ -94,6 +95,7 @@ export default function HeroTitle() {
     isCancelling = false;
     setDraftName(heroName());
     setEditing(true);
+    requestAnimationFrame(() => nameInputRef?.focus());
   }
 
   function commitName(value) {
@@ -141,8 +143,8 @@ export default function HeroTitle() {
         }
       >
         <input
+          ref={nameInputRef}
           type="text"
-          autofocus
           value={draftName()}
           placeholder="Enter your name"
           aria-label="Your display name"

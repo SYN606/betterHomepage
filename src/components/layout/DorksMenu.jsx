@@ -1,4 +1,5 @@
 import { createMemo, createSignal, For, onCleanup, onMount, Show } from "solid-js";
+import { Portal } from "solid-js/web";
 import {
   ChevronRightIcon,
   GoogleIcon,
@@ -103,17 +104,18 @@ export default function DorksMenu(props) {
 
       {/* Single Frosted White Outer Shell — Flat, Borderless Operator Grid Inside */}
       <Show when={mounted()}>
-        <div
-          class={`fixed inset-0 z-50 flex items-center justify-center bg-black/62 p-4 ${
-            closing() ? "animate-backdrop-out" : "animate-backdrop-in"
-          }`}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="dorks-menu-title"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) closeMenu();
-          }}
-        >
+        <Portal>
+          <div
+            class={`fixed inset-0 z-50 flex items-center justify-center bg-black/62 p-4 ${
+              closing() ? "animate-backdrop-out" : "animate-backdrop-in"
+            }`}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="dorks-menu-title"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) closeMenu();
+            }}
+          >
           <div
             ref={panelRef}
             class={`glass-modal flex max-h-[82vh] w-full max-w-3xl flex-col gap-3.5 rounded-3xl border p-5 text-left text-text-primary ${
@@ -275,7 +277,8 @@ export default function DorksMenu(props) {
               </Show>
             </div>
           </div>
-        </div>
+          </div>
+        </Portal>
       </Show>
     </div>
   );

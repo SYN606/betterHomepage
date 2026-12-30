@@ -23,7 +23,7 @@ const isEthAddress = (value) =>
   /^0x[a-fA-F0-9]{40}$/.test(value);
 
 const isBtcAddress = (value) =>
-  /^(1|3|bc1)[a-zA-HJ-NP-Z0-9]{25,39}$/.test(value);
+  /^(?:[13][a-km-zA-HJ-NP-Z1-9]{25,34}|bc1[a-zA-Z0-9]{39,59})$/.test(value);
 
 const isNpmPackage = (value) =>
   /^@[a-z0-9-~][a-z0-9-._~]*\/[a-z0-9-._~]+$/i.test(value);
@@ -154,8 +154,8 @@ function parseCommand(input) {
   return result;
 }
 
-// Live Intent Detector for real-time visual feedback in the UI
-export function detectIntent(input) {
+// Shared classification pipeline so live UI intent and submission stay in sync
+function classifyInput(input) {
   const query = input.trim();
   if (!query) return null;
 
@@ -165,268 +165,240 @@ export function detectIntent(input) {
 
   // 1. Bang Shortcut (!g, !gh, !yt, etc.)
   if (BANG_MAP[lowerFirst]) {
-    const targetKey = BANG_MAP[lowerFirst];
-    const engine = SEARCH_ENGINES[targetKey] || SEARCH_ENGINES.google;
-    return {
-      type: "bang",
-      badge: engine.name,
-      label: searchPart ? `Search ${engine.name}` : `Open ${engine.name}`,
-      color: engine.color,
-      engineKey: targetKey,
-    };
+    const engineKey = BANG_MAP[lowerFirst];
+    const engine = SEARCH_ENGINES[engineKey] || SEARCH_ENGINES.google;
+    return { kind: "bang", engineKey, engine, query: searchPart };
   }
 
   // 2. Math Calculation (handles both raw expressions and "calc ...")
   const math = evaluateMath(query);
   if (math) {
-    return {
-      type: "calc",
-      badge: "Math",
-      label: `= ${math.result}`,
-      result: math.result,
-      color: "#d8dee6",
-    };
+    return { kind: "calc", expr: math.expr, result: math.result };
   }
 
   // 3. Quick Commands
   const commandResult = parseCommand(query);
   if (commandResult) {
-    const { command, query: cmdQuery } = commandResult;
-    return {
-      type: "command",
-      badge: command.badge,
-      label: cmdQuery ? `${command.badge}: "${cmdQuery}"` : `Open ${command.badge}`,
-      color: command.color,
-    };
+    return { kind: "command", ...commandResult };
   }
 
   // 4. Scoped NPM (check before @username)
-  if (isNpmPackage(query)) {
-    return {
-      type: "npm",
-      badge: "NPM Package",
-      label: `View ${query}`,
-      color: "#c4ccd7",
-    };
-  }
+  if (isNpmPackage(query)) return { kind: "npm", query };
 
-  // 5. IP OSINT
-  if (isValidIPv4(query)) {
-    return {
-      type: "ip",
-      badge: "IP OSINT",
-      label: `3 tabs for ${query}`,
-      color: "#d0d6df",
-    };
-  }
+  // 5. IPv4 & Subnet CIDR
+  if (isValidIPv4(query)) return { kind: "ip", query };
+  if (isValidIPv4Subnet(query)) return { kind: "subnet", query };
 
-  // 6. Subnet CIDR
-  if (isValidIPv4Subnet(query)) {
-    return {
-      type: "subnet",
-      badge: "Subnet CIDR",
-      label: `BGP + Shodan for ${query}`,
-      color: "#c8d0db",
-    };
-  }
+  // 6. Direct URL
+  if (isLikelyUrl(query)) return { kind: "url", query };
 
-  // 7. Direct URL
-  if (isLikelyUrl(query)) {
-    return {
-      type: "url",
-      badge: "Direct URL",
-      label: `Open ${query}`,
-      color: "#e2e7ee",
-    };
-  }
+  // 7. Crypto Addresses
+  if (isEthAddress(query)) return { kind: "eth", query };
+  if (isBtcAddress(query)) return { kind: "btc", query };
 
-  // 8. Crypto Addresses
-  if (isEthAddress(query)) {
-    return {
-      type: "eth",
-      badge: "ETH Address",
-      label: "Inspect on Etherscan",
-      color: "#cfd6df",
-    };
-  }
+  // 8. CVE Intelligence
+  if (isCVE(query)) return { kind: "cve", query, cve: query.toUpperCase() };
 
-  if (isBtcAddress(query)) {
-    return {
-      type: "btc",
-      badge: "BTC Address",
-      label: "Inspect on Blockchain",
-      color: "#cbd3de",
-    };
-  }
+  // 9. Email & Username OSINT
+  if (isEmail(query)) return { kind: "email", query };
+  if (isUsername(query)) return { kind: "username", query, username: query.slice(1) };
 
-  // 9. CVE Intelligence
-  if (isCVE(query)) {
-    return {
-      type: "cve",
-      badge: "CVE Security",
-      label: `3 tabs for ${query.toUpperCase()}`,
-      color: "#d8dee6",
-    };
-  }
+  return { kind: "search", query };
+}
 
-  // 10. Email Check
-  if (isEmail(query)) {
-    return {
-      type: "email",
-      badge: "Email Intel",
-      label: `3 tabs for ${query}`,
-      color: "#c4ccd7",
-    };
-  }
+// Live Intent Detector for real-time visual feedback in the UI
+export function detectIntent(input) {
+  const match = classifyInput(input);
+  if (!match || match.kind === "search") return null;
 
-  // 11. Username Social Footprint
-  if (isUsername(query)) {
-    return {
-      type: "username",
-      badge: "Username",
-      label: `3 profiles for ${query}`,
-      color: "#d0d6df",
-    };
+  switch (match.kind) {
+    case "bang":
+      return {
+        type: "bang",
+        badge: match.engine.name,
+        label: match.query ? `Search ${match.engine.name}` : `Open ${match.engine.name}`,
+        color: match.engine.color,
+        engineKey: match.engineKey,
+      };
+    case "calc":
+      return {
+        type: "calc",
+        badge: "Math",
+        label: `= ${match.result}`,
+        result: match.result,
+        color: "#d8dee6",
+      };
+    case "command":
+      return {
+        type: "command",
+        badge: match.command.badge,
+        label: match.query
+          ? `${match.command.badge}: "${match.query}"`
+          : `Open ${match.command.badge}`,
+        color: match.command.color,
+      };
+    case "npm":
+      return {
+        type: "npm",
+        badge: "NPM Package",
+        label: `View ${match.query}`,
+        color: "#c4ccd7",
+      };
+    case "ip":
+      return {
+        type: "ip",
+        badge: "IP OSINT",
+        label: `3 tabs for ${match.query}`,
+        color: "#d0d6df",
+      };
+    case "subnet":
+      return {
+        type: "subnet",
+        badge: "Subnet CIDR",
+        label: `BGP + Shodan for ${match.query}`,
+        color: "#c8d0db",
+      };
+    case "url":
+      return {
+        type: "url",
+        badge: "Direct URL",
+        label: `Open ${match.query}`,
+        color: "#e2e7ee",
+      };
+    case "eth":
+      return {
+        type: "eth",
+        badge: "ETH Address",
+        label: "Inspect on Etherscan",
+        color: "#cfd6df",
+      };
+    case "btc":
+      return {
+        type: "btc",
+        badge: "BTC Address",
+        label: "Inspect on Blockchain",
+        color: "#cbd3de",
+      };
+    case "cve":
+      return {
+        type: "cve",
+        badge: "CVE Security",
+        label: `3 tabs for ${match.cve}`,
+        color: "#d8dee6",
+      };
+    case "email":
+      return {
+        type: "email",
+        badge: "Email Intel",
+        label: `3 tabs for ${match.query}`,
+        color: "#c4ccd7",
+      };
+    case "username":
+      return {
+        type: "username",
+        badge: "Username",
+        label: `3 profiles for ${match.query}`,
+        color: "#d0d6df",
+      };
+    default:
+      return null;
   }
-
-  return null;
 }
 
 export function analyzeInput(input, engineKey = "duckduckgo") {
-  const query = input.trim();
-  if (!query) return null;
+  const match = classifyInput(input);
+  if (!match) return null;
 
-  /* 0. Instant Bang Shortcuts (!g, !d, !gh, !yt, etc.) */
-  const [firstWord, ...rest] = query.split(/\s+/);
-  const lowerFirst = firstWord.toLowerCase();
-  if (BANG_MAP[lowerFirst]) {
-    const targetKey = BANG_MAP[lowerFirst];
-    const engine = SEARCH_ENGINES[targetKey] || SEARCH_ENGINES.google;
-    const searchPart = rest.join(" ").trim();
-    return {
-      type: "bang",
-      url: searchPart
-        ? engine.url + encodeURIComponent(searchPart)
-        : engine.homeUrl || engine.url.split("?")[0],
-    };
+  switch (match.kind) {
+    case "bang":
+      return {
+        type: "bang",
+        url: match.query
+          ? match.engine.url + encodeURIComponent(match.query)
+          : match.engine.homeUrl || match.engine.url.split("?")[0],
+      };
+    case "calc":
+      return {
+        type: "calc",
+        result: match.result,
+        url: `https://www.google.com/search?q=${encodeURIComponent(match.expr)}`,
+      };
+    case "command":
+      return {
+        type: "command",
+        result: match.result,
+        url: match.url,
+      };
+    case "npm":
+      return {
+        type: "npm",
+        url: `https://www.npmjs.com/package/${match.query}`,
+      };
+    case "ip":
+      return {
+        type: "ip",
+        urls: [
+          `https://www.virustotal.com/gui/ip-address/${match.query}`,
+          `https://www.abuseipdb.com/check/${match.query}`,
+          `https://shodan.io/host/${match.query}`,
+        ],
+      };
+    case "subnet":
+      return {
+        type: "subnet",
+        urls: [
+          `https://bgp.he.net/net/${match.query}`,
+          `https://shodan.io/search?query=net:${match.query}`,
+        ],
+      };
+    case "url":
+      return {
+        type: "url",
+        url: normalizeUrl(match.query),
+      };
+    case "eth":
+      return {
+        type: "eth",
+        url: `https://etherscan.io/address/${match.query}`,
+      };
+    case "btc":
+      return {
+        type: "btc",
+        url: `https://www.blockchain.com/explorer/addresses/btc/${match.query}`,
+      };
+    case "cve":
+      return {
+        type: "cve",
+        urls: [
+          `https://nvd.nist.gov/vuln/detail/${match.cve}`,
+          `https://cve.mitre.org/cgi-bin/cvename.cgi?name=${match.cve}`,
+          `https://www.exploit-db.com/search?cve=${match.cve}`,
+        ],
+      };
+    case "email":
+      return {
+        type: "email",
+        urls: [
+          `https://github.com/search?q=${encodeURIComponent(`"${match.query}"`)}`,
+          `https://www.google.com/search?q=${encodeURIComponent(`"${match.query}"`)}`,
+          "https://haveibeenpwned.com/",
+        ],
+      };
+    case "username":
+      return {
+        type: "username",
+        urls: [
+          `https://github.com/${encodeURIComponent(match.username)}`,
+          `https://x.com/${encodeURIComponent(match.username)}`,
+          `https://www.reddit.com/user/${encodeURIComponent(match.username)}`,
+        ],
+      };
+    default: {
+      const engine = SEARCH_ENGINES[engineKey] || SEARCH_ENGINES.duckduckgo;
+      return {
+        type: "search",
+        url: engine.url + encodeURIComponent(match.query),
+      };
+    }
   }
-
-  /* 1. Quick Commands */
-  const commandResult = parseCommand(query);
-  if (commandResult) {
-    return {
-      type: "command",
-      result: commandResult.result,
-      url: commandResult.url,
-    };
-  }
-
-  /* 2. Direct Math Expression Evaluation */
-  const math = evaluateMath(query);
-  if (math) {
-    return {
-      type: "calc",
-      result: math.result,
-      url: `https://www.google.com/search?q=${encodeURIComponent(query)}`,
-    };
-  }
-
-  /* 3. Scoped NPM Packages */
-  if (isNpmPackage(query)) {
-    return {
-      type: "npm",
-      url: `https://www.npmjs.com/package/${query}`,
-    };
-  }
-
-  /* 4. IPv4 Single IP OSINT */
-  if (isValidIPv4(query)) {
-    return {
-      type: "ip",
-      urls: [
-        `https://www.virustotal.com/gui/ip-address/${query}`,
-        `https://www.abuseipdb.com/check/${query}`,
-        `https://shodan.io/host/${query}`,
-      ],
-    };
-  }
-
-  /* 5. IPv4 Subnet Range Lookups */
-  if (isValidIPv4Subnet(query)) {
-    return {
-      type: "subnet",
-      urls: [
-        `https://bgp.he.net/net/${query}`,
-        `https://shodan.io/search?query=net:${query}`,
-      ],
-    };
-  }
-
-  /* 6. Direct Web URLs */
-  if (isLikelyUrl(query)) {
-    return {
-      type: "url",
-      url: normalizeUrl(query),
-    };
-  }
-
-  /* 7. Crypto Blockchain Lookups */
-  if (isEthAddress(query)) {
-    return {
-      type: "eth",
-      url: `https://etherscan.io/address/${query}`,
-    };
-  }
-
-  if (isBtcAddress(query)) {
-    return {
-      type: "btc",
-      url: `https://www.blockchain.com/explorer/addresses/btc/${query}`,
-    };
-  }
-
-  /* 8. CVE Vulnerability Intelligence */
-  if (isCVE(query)) {
-    const cve = query.toUpperCase();
-    return {
-      type: "cve",
-      urls: [
-        `https://nvd.nist.gov/vuln/detail/${cve}`,
-        `https://cve.mitre.org/cgi-bin/cvename.cgi?name=${cve}`,
-        `https://www.exploit-db.com/search?cve=${cve}`,
-      ],
-    };
-  }
-
-  /* 9. Email OSINT & Data Breach Checks */
-  if (isEmail(query)) {
-    return {
-      type: "email",
-      urls: [
-        `https://github.com/search?q=${encodeURIComponent(`"${query}"`)}`,
-        `https://www.google.com/search?q=${encodeURIComponent(`"${query}"`)}`,
-        "https://haveibeenpwned.com/",
-      ],
-    };
-  }
-
-  /* 10. Username Social Footprint Lookups */
-  if (isUsername(query)) {
-    const username = query.slice(1);
-    return {
-      type: "username",
-      urls: [
-        `https://github.com/${encodeURIComponent(username)}`,
-        `https://x.com/${encodeURIComponent(username)}`,
-        `https://www.reddit.com/user/${encodeURIComponent(username)}`,
-      ],
-    };
-  }
-
-  /* 11. Default Search Engine Query */
-  const engine = SEARCH_ENGINES[engineKey] || SEARCH_ENGINES.duckduckgo;
-  return {
-    type: "search",
-    url: engine.url + encodeURIComponent(query),
-  };
 }

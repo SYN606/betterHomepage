@@ -70,14 +70,14 @@ function Bud(props) {
 
 // Precomputed lightweight floating petals
 const FLOATING_PETALS = [
-  { left: "14%", size: 11, duration: "19s", delay: "-3s", variant: "a", opacity: 0.72 },
-  { left: "26%", size: 9, duration: "24s", delay: "-11s", variant: "b", opacity: 0.6 },
-  { left: "42%", size: 12, duration: "22s", delay: "-6s", variant: "a", opacity: 0.5 },
-  { left: "58%", size: 8, duration: "27s", delay: "-16s", variant: "b", opacity: 0.55 },
-  { left: "73%", size: 11, duration: "21s", delay: "-9s", variant: "a", opacity: 0.68 },
-  { left: "86%", size: 9, duration: "25s", delay: "-14s", variant: "b", opacity: 0.62 },
-  { left: "8%", size: 8, duration: "26s", delay: "-19s", variant: "b", opacity: 0.58 },
-  { left: "64%", size: 10, duration: "23s", delay: "-2s", variant: "a", opacity: 0.52 },
+  { left: "14%", staticTop: "18%", size: 11, duration: "19s", delay: "-3s", variant: "a", opacity: 0.72 },
+  { left: "26%", staticTop: "68%", size: 9, duration: "24s", delay: "-11s", variant: "b", opacity: 0.6 },
+  { left: "42%", staticTop: "24%", size: 12, duration: "22s", delay: "-6s", variant: "a", opacity: 0.5 },
+  { left: "58%", staticTop: "76%", size: 8, duration: "27s", delay: "-16s", variant: "b", opacity: 0.55 },
+  { left: "73%", staticTop: "28%", size: 11, duration: "21s", delay: "-9s", variant: "a", opacity: 0.68 },
+  { left: "86%", staticTop: "62%", size: 9, duration: "25s", delay: "-14s", variant: "b", opacity: 0.62 },
+  { left: "8%", staticTop: "46%", size: 8, duration: "26s", delay: "-19s", variant: "b", opacity: 0.58 },
+  { left: "64%", staticTop: "16%", size: 10, duration: "23s", delay: "-2s", variant: "a", opacity: 0.52 },
 ];
 
 export default function SakuraBackdrop() {
@@ -88,7 +88,7 @@ export default function SakuraBackdrop() {
     <Show when={isVisible()}>
       <div
         aria-hidden="true"
-        style={{ contain: "strict", transform: "translateZ(0)" }}
+        style={{ contain: "layout style" }}
         class="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none"
       >
         <Show
@@ -241,6 +241,7 @@ export default function SakuraBackdrop() {
                 viewBox="0 0 20 20"
                 style={{
                   left: petal.left,
+                  "--static-top": petal.staticTop,
                   width: `${petal.size}px`,
                   height: `${petal.size}px`,
                   "animation-duration": petal.duration,

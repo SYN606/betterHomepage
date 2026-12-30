@@ -8,7 +8,6 @@ export { default as ThemeManager } from "./background/ThemeManager";
 export { default as SettingsMenu } from "./common/SettingsModal";
 
 // Layout Components
-export { default as DorksMenu } from "./layout/DorksMenu";
 export { default as GoogleServices } from "./layout/GoogleServices";
 export { default as HeroTitle } from "./layout/HeroTitle";
 export { default as PinnedShortcuts } from "./layout/PinnedShortcuts";

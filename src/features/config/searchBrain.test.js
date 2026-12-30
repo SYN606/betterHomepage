@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { afterEach, describe, expect, test } from "bun:test";
 import {
   analyzeInput,
   BANG_MAP,
@@ -15,6 +15,19 @@ import {
 import { COMMAND_PREFIXES } from "./commands";
 import { SEARCH_ENGINES } from "../utils/searchEngines";
 import { getClockDisplayParts, getTimePartsInTimezone } from "../utils/clock";
+import {
+  readJsonStorage,
+  readStorage,
+  removeStorage,
+  writeJsonStorage,
+  writeStorage,
+} from "../utils/storage";
+import { getExtensionUrl, openUrl, openUrls } from "../utils/browserApi";
+import {
+  DEFAULT_STORE_ID,
+  setActiveCookieStoreId,
+} from "../utils/containerState";
+import useSearchEngine from "../hooks/useSearchEngine";
 
 describe("evaluateMath", () => {
   test("evaluates basic arithmetic and precedence", () => {
@@ -98,6 +111,24 @@ describe("detectIntent and analyzeInput", () => {
     expect(detectIntent("test@example.com")?.type).toBe("email");
     expect(detectIntent("!gh solid")?.type).toBe("bang");
     expect(detectIntent("10 * 5")?.result).toBe("50");
+
+    // calc prefix consistency between detectIntent and analyzeInput
+    expect(detectIntent("calc 2 + 3")?.type).toBe("calc");
+    expect(detectIntent("calc 2 + 3")?.result).toBe("5");
+    expect(analyzeInput("calc 2 + 3")).toEqual({
+      type: "calc",
+      result: "5",
+      url: "https://www.google.com/search?q=2%20%2B%203",
+    });
+
+    // BTC Legacy, SegWit (bc1q), and Taproot (bc1p, 62 chars)
+    const taproot = "bc1p5d7rjq7g6rdk2yhzks9smlaqtedr4dekq08ge8ztwac72sfr9rusxg3297";
+    const segwit = "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4";
+    expect(detectIntent(taproot)?.type).toBe("btc");
+    expect(analyzeInput(taproot)?.url).toBe(
+      `https://www.blockchain.com/explorer/addresses/btc/${taproot}`
+    );
+    expect(detectIntent(segwit)?.type).toBe("btc");
   });
 });
 
@@ -139,5 +170,87 @@ describe("getTimePartsInTimezone", () => {
     expect(h24.hours).toBe("17");
     expect(h24.minutes).toBe("30");
     expect(h24.period).toBe("");
+  });
+});
+
+describe("storage utilities", () => {
+  const origLocalStorage = globalThis.localStorage;
+
+  afterEach(() => {
+    globalThis.localStorage = origLocalStorage;
+  });
+
+  test("reads, writes, removes, and parses JSON safely", () => {
+    const store = new Map();
+    globalThis.localStorage = {
+      getItem: (k) => (store.has(k) ? store.get(k) : null),
+      setItem: (k, v) => store.set(k, String(v)),
+      removeItem: (k) => store.delete(k),
+    };
+
+    expect(readStorage("missing", "fallback")).toBe("fallback");
+    expect(writeStorage("key", "value")).toBe(true);
+    expect(readStorage("key")).toBe("value");
+    expect(removeStorage("key")).toBe(true);
+    expect(readStorage("key", null)).toBeNull();
+
+    expect(writeJsonStorage("obj", { a: 1 })).toBe(true);
+    expect(readJsonStorage("obj")).toEqual({ a: 1 });
+
+    store.set("bad", "{invalid");
+    expect(readJsonStorage("bad", { ok: false })).toEqual({ ok: false });
+  });
+});
+
+describe("browserApi utilities", () => {
+  const origBrowser = globalThis.browser;
+  const origWindow = globalThis.window;
+
+  afterEach(() => {
+    globalThis.browser = origBrowser;
+    globalThis.window = origWindow;
+    setActiveCookieStoreId(DEFAULT_STORE_ID);
+  });
+
+  test("uses extension tabs.create when available and falls back to window.open", () => {
+    const created = [];
+    globalThis.browser = {
+      runtime: { getURL: (p) => `moz-extension://id/${p}` },
+      tabs: { create: (opts) => created.push(opts) },
+    };
+
+    expect(getExtensionUrl("index.html")).toBe("moz-extension://id/index.html");
+    openUrl("https://example.com");
+    setActiveCookieStoreId("firefox-container-2");
+    openUrls(["https://a.com", "https://b.com"]);
+    expect(created).toEqual([
+      { url: "https://example.com" },
+      { url: "https://a.com", active: true, cookieStoreId: "firefox-container-2" },
+      { url: "https://b.com", active: false, cookieStoreId: "firefox-container-2" },
+    ]);
+
+    const opened = [];
+    globalThis.browser = undefined;
+    globalThis.window = {
+      location: { origin: "http://localhost:5173" },
+      open: (...args) => opened.push(args),
+    };
+    expect(getExtensionUrl("index.html")).toBe("http://localhost:5173/index.html");
+    openUrl("https://fallback.com");
+    expect(opened).toEqual([["https://fallback.com", "_blank", "noopener,noreferrer"]]);
+  });
+});
+
+describe("useSearchEngine", () => {
+  test("switches engines and falls back on invalid keys", () => {
+    const { engineKey, setEngineKey, engine, allEngines } = useSearchEngine();
+    expect(allEngines().length).toBeGreaterThan(0);
+
+    setEngineKey("github");
+    expect(engineKey()).toBe("github");
+    expect(engine().name).toBe("GitHub");
+
+    setEngineKey("nonexistent");
+    expect(engineKey()).toBe("duckduckgo");
   });
 });

@@ -14,7 +14,7 @@ A sleek, hyper-minimalist Firefox & Chrome custom new tab replacement focused on
 * **Unified Search Brain:** Differentiates between search queries, raw URLs (including `localhost:PORT`, validated IPv4/CIDR ranges, and domains), math expressions, CVEs, crypto addresses, usernames, emails, and prefix shortcuts.
 * **Instant Engine Switching:** Switch between search providers (DuckDuckGo, Google, Brave, Bing, YouTube, GitHub, Reddit, Wikipedia, Stack Overflow, Maps, Gemini, Perplexity) via the dropdown, `!bangs`, or `Tab`.
 * **Breadcrumb Dorks Menu:** Opens advanced search operators in a filterable, categorized glassmorphic modal menu without cluttering the hero layout — complete with a one-click Google compatibility switch.
-* **Theme & Wallpaper Engine:** Emerald & Onyx glass themes, optional breathing katakana watermark, drift-free analog watch dial, random wallpapers, and IndexedDB-backed custom image uploads.
+* **Theme & Wallpaper Engine:** Midnight (Sakura Plum) & Cyberpunk glass themes, optional breathing katakana watermark, drift-free analog watch dial, random wallpapers, and IndexedDB-backed custom image uploads.
 * **Multi-Tab Extension Support:** Uses `browser.tabs.create` / `chrome.tabs.create` for OSINT multi-tab lookups so Firefox's popup blocker doesn't drop tabs.
 
 ## Quick Command Shortcuts

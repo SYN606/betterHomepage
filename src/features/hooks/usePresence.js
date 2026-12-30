@@ -1,4 +1,4 @@
-import { createEffect, createSignal, onCleanup } from "solid-js";
+import { createEffect, createSignal, onCleanup, untrack } from "solid-js";
 
 /**
  * Delays unmounting slightly so CSS exit animations can finish cleanly.
@@ -15,7 +15,7 @@ export default function usePresence(isOpen, exitDurationMs = 140) {
       return;
     }
 
-    if (mounted()) {
+    if (untrack(mounted)) {
       setClosing(true);
       const timer = setTimeout(() => {
         setMounted(false);

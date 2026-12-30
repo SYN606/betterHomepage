@@ -1,4 +1,5 @@
 import { createSignal, For, onCleanup, onMount, Show } from "solid-js";
+import { Portal } from "solid-js/web";
 import {
   HomeIcon,
   ImageIcon,
@@ -19,6 +20,7 @@ import {
   setBreathingEnabled,
   clockHourFormat,
   setClockHourFormat,
+  compressWallpaperFile,
   fetchRandomWallpaper,
   heroName,
   setHeroName,
@@ -114,69 +116,33 @@ export default function SettingsMenu(props) {
     onCleanup(() => document.removeEventListener("keydown", handleKeyDown));
   });
 
-  const handleUpload = (event) => {
+  const handleUpload = async (event) => {
     const input = event.currentTarget;
     const file = input.files?.[0];
     input.value = "";
     if (!file) return;
 
-    if (!file.type.startsWith("image/")) {
-      setWallpaperError("Please select a valid image file.");
-      return;
-    }
-
     setWallpaperError("");
 
-    const reader = new FileReader();
-    reader.onerror = () => {
-      setWallpaperError("Failed to read the selected image file.");
-    };
-    reader.onload = () => {
-      const img = new window.Image();
-      img.onerror = () => {
-        setWallpaperError("Could not decode the selected image.");
-      };
-      img.onload = async () => {
-        const maxW = 1920;
-        const maxH = 1080;
-        let w = img.width;
-        let h = img.height;
-        if (w > maxW || h > maxH) {
-          const ratio = Math.min(maxW / w, maxH / h);
-          w = Math.round(w * ratio);
-          h = Math.round(h * ratio);
-        }
-
-        const canvas = document.createElement("canvas");
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext("2d");
-        if (!ctx) {
-          setWallpaperError("Canvas rendering is unavailable.");
+    try {
+      const compressed = await compressWallpaperFile(file);
+      try {
+        await saveWallpaperData(compressed);
+        removeStorage("bgImage");
+      } catch {
+        const stored = writeStorage("bgImage", compressed);
+        if (!stored) {
+          setWallpaperError("Image is too large to save locally. Try a smaller image.");
           return;
         }
+      }
 
-        ctx.drawImage(img, 0, 0, w, h);
-        const compressed = canvas.toDataURL("image/jpeg", 0.85);
-
-        try {
-          await saveWallpaperData(compressed);
-          removeStorage("bgImage");
-        } catch {
-          const stored = writeStorage("bgImage", compressed);
-          if (!stored) {
-            setWallpaperError("Image is too large to save locally. Try a smaller image.");
-            return;
-          }
-        }
-
-        setBackgroundUrl(compressed);
-        writeStorage("bgProvider", "upload");
-        setBgMode("wallpaper");
-      };
-      img.src = reader.result;
-    };
-    reader.readAsDataURL(file);
+      setBackgroundUrl(compressed);
+      writeStorage("bgProvider", "upload");
+      setBgMode("wallpaper");
+    } catch (err) {
+      setWallpaperError(err?.message || "Failed to process the selected image.");
+    }
   };
 
   return (
@@ -203,17 +169,18 @@ export default function SettingsMenu(props) {
 
       {/* Minimalist Frosted White Settings Panel (no nested borders) */}
       <Show when={mounted()}>
-        <div
-          class={`fixed inset-0 z-50 flex items-start justify-start bg-black/58 p-4 pt-18 pl-6 max-sm:justify-center max-sm:pl-4 ${
-            closing() ? "animate-backdrop-out" : "animate-backdrop-in"
-          }`}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="settings-modal-title"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) closePanel();
-          }}
-        >
+        <Portal>
+          <div
+            class={`fixed inset-0 z-50 flex items-start justify-start bg-black/58 p-4 pt-18 pl-6 max-sm:justify-center max-sm:pl-4 ${
+              closing() ? "animate-backdrop-out" : "animate-backdrop-in"
+            }`}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="settings-modal-title"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) closePanel();
+            }}
+          >
           <div
             style={{ "overscroll-behavior": "contain" }}
             class={`glass-modal no-scrollbar flex max-h-[82vh] w-full max-w-xs flex-col gap-5 overflow-y-auto rounded-3xl border p-5 text-left text-text-primary ${
@@ -522,12 +489,18 @@ export default function SettingsMenu(props) {
                       maxLength={24}
                       value={draftWatermark()}
                       placeholder="桜 • sakura"
-                      onInput={(e) => {
-                        const val = e.currentTarget.value;
-                        setDraftWatermark(val);
-                        setWatermarkText(val);
+                      onInput={(e) => setDraftWatermark(e.currentTarget.value)}
+                      onBlur={() => {
+                        setWatermarkText(draftWatermark());
+                        setDraftWatermark(watermarkText());
                       }}
-                      onBlur={() => setDraftWatermark(watermarkText())}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          setWatermarkText(draftWatermark());
+                          setDraftWatermark(watermarkText());
+                          e.currentTarget.blur();
+                        }
+                      }}
                       class="panel-input w-full rounded-xl px-3.5 py-2 text-sm text-text-primary outline-none placeholder:text-text-muted/75 transition-colors"
                     />
                   </div>
@@ -590,7 +563,8 @@ export default function SettingsMenu(props) {
               </button>
             </div>
           </div>
-        </div>
+          </div>
+        </Portal>
       </Show>
     </>
   );

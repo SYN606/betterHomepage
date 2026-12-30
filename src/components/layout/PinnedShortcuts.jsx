@@ -1,4 +1,5 @@
 import { createEffect, createSignal, For, onCleanup, onMount, Show } from "solid-js";
+import { Portal } from "solid-js/web";
 import { EditIcon, PlusIcon, TrashIcon, XIcon } from "../common/Icons";
 import {
   isLikelyUrl,
@@ -80,6 +81,8 @@ export default function PinnedShortcuts() {
     icon: "",
   });
 
+  let nameInputRef;
+
   function getFavicon(url) {
     try {
       const parsed = new URL(url);
@@ -157,6 +160,7 @@ export default function PinnedShortcuts() {
       setCurrent({ index: null, name: "", url: "", icon: "" });
     }
     setShowEditor(true);
+    requestAnimationFrame(() => nameInputRef?.focus());
   };
 
   const closeEditor = () => {
@@ -276,17 +280,18 @@ export default function PinnedShortcuts() {
 
       {/* Frosted White Modal Editor */}
       <Show when={mounted()}>
-        <div
-          class={`fixed inset-0 z-50 flex items-center justify-center bg-black/62 p-4 ${
-            closing() ? "animate-backdrop-out" : "animate-backdrop-in"
-          }`}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="shortcut-editor-title"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) closeEditor();
-          }}
-        >
+        <Portal>
+          <div
+            class={`fixed inset-0 z-50 flex items-center justify-center bg-black/62 p-4 ${
+              closing() ? "animate-backdrop-out" : "animate-backdrop-in"
+            }`}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="shortcut-editor-title"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) closeEditor();
+            }}
+          >
           <div
             class={`glass-modal w-full max-w-sm rounded-3xl border p-6 text-text-primary ${
               closing() ? "animate-fade-out" : "animate-fade-in"
@@ -312,8 +317,8 @@ export default function PinnedShortcuts() {
 
             <div class="space-y-3">
               <input
+                ref={nameInputRef}
                 type="text"
-                autofocus
                 placeholder="Shortcut Name"
                 aria-label="Shortcut name"
                 value={current().name}
@@ -378,7 +383,8 @@ export default function PinnedShortcuts() {
               </div>
             </div>
           </div>
-        </div>
+          </div>
+        </Portal>
       </Show>
     </>
   );
