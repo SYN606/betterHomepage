@@ -22,6 +22,7 @@ import {
   setClockHourFormat,
   compressWallpaperFile,
   fetchRandomWallpaper,
+  getExtensionUrl,
   heroName,
   setHeroName,
   removeStorage,
@@ -183,14 +184,14 @@ export default function SettingsMenu(props) {
           >
           <div
             style={{ "overscroll-behavior": "contain" }}
-            class={`glass-modal no-scrollbar flex max-h-[82vh] w-full max-w-xs flex-col gap-5 overflow-y-auto rounded-3xl border p-5 text-left text-text-primary ${
+            class={`glass-modal no-scrollbar flex max-h-[85vh] w-full max-w-sm flex-col gap-4 overflow-y-auto rounded-3xl border p-5 text-left text-text-primary ${
               closing() ? "animate-fade-out" : "animate-fade-in"
             }`}
           >
             {/* Header */}
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-2">
-                <SettingsIcon class="h-4.5 w-4.5" style={{ color: "var(--color-rose-gold)" }} />
+                <img src={getExtensionUrl("logo.png")} alt="" class="h-5 w-5 object-contain" />
                 <h2
                   id="settings-modal-title"
                   class="text-base font-semibold tracking-tight text-text-primary"

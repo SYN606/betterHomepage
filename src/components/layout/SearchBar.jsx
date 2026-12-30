@@ -7,7 +7,7 @@ import {
   DuckduckgoIcon,
   GeminiIcon,
   GithubIcon,
-  GoogleIcon,
+  GoogleColorIcon,
   MapsIcon,
   PerplexityIcon,
   RedditIcon,
@@ -30,7 +30,7 @@ import {
 } from "../../features";
 
 const ENGINE_ICONS = {
-  google: GoogleIcon,
+  google: GoogleColorIcon,
   duckduckgo: DuckduckgoIcon,
   brave: BraveIcon,
   bing: BingIcon,
@@ -45,12 +45,12 @@ const ENGINE_ICONS = {
 };
 
 const QUICK_COMMANDS = [
-  { key: "yt", prefix: "yt ", label: "yt", desc: "YouTube", Icon: YoutubeIcon },
-  { key: "gh", prefix: "gh ", label: "gh", desc: "GitHub", Icon: GithubIcon },
-  { key: "wiki", prefix: "wiki ", label: "wiki", desc: "Wikipedia", Icon: WikipediaIcon },
-  { key: "map", prefix: "map ", label: "map", desc: "Maps", Icon: MapsIcon },
-  { key: "calc", prefix: "calc ", label: "calc", desc: "Math", Icon: SparklesIcon },
-  { key: "r", prefix: "r ", label: "r/", desc: "Reddit", Icon: RedditIcon },
+  { key: "yt", prefix: "yt ", label: "yt", desc: "YouTube", Icon: YoutubeIcon, color: "#FF0000" },
+  { key: "gh", prefix: "gh ", label: "gh", desc: "GitHub", Icon: GithubIcon, color: "#F0F6FC" },
+  { key: "wiki", prefix: "wiki ", label: "wiki", desc: "Wikipedia", Icon: WikipediaIcon, color: "#E8ECEF" },
+  { key: "map", prefix: "map ", label: "map", desc: "Maps", Icon: MapsIcon, color: "#34A853" },
+  { key: "calc", prefix: "calc ", label: "calc", desc: "Math", Icon: SparklesIcon, color: "var(--color-primary)" },
+  { key: "r", prefix: "r ", label: "r/", desc: "Reddit", Icon: RedditIcon, color: "#FF4500" },
 ];
 
 export default function SearchBar() {
@@ -224,7 +224,8 @@ export default function SearchBar() {
           >
             <Dynamic
               component={ActiveIcon()}
-              class="w-4 h-4 text-text-secondary"
+              class="w-4 h-4"
+              style={{ color: engine()?.color }}
             />
             <span class="hidden sm:inline font-mono text-xs text-text-muted">
               {engine()?.bang}
@@ -310,7 +311,8 @@ export default function SearchBar() {
                       <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/[0.06]">
                         <Dynamic
                           component={ItemIcon}
-                          class="w-4.5 h-4.5 text-text-secondary"
+                          class="w-4.5 h-4.5"
+                          style={{ color: item.color }}
                         />
                       </div>
 
@@ -347,18 +349,19 @@ export default function SearchBar() {
                 type="button"
                 onClick={() => handleCommandClick(item)}
                 class={`
-                  group flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer
+                  group flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-all duration-150 cursor-pointer
                   ${
                     isMatching()
-                      ? "bg-primary-soft text-text-primary"
-                      : "bg-white/[0.045] text-text-secondary hover:bg-primary-soft hover:text-text-primary"
+                      ? "border-primary/35 bg-primary-soft text-text-primary shadow-sm"
+                      : "border-white/[0.06] bg-white/[0.045] text-text-secondary hover:border-primary/25 hover:bg-primary-soft hover:text-text-primary"
                   }
                 `}
                 title={`Click to set prefix: "${item.prefix}"`}
               >
                 <Dynamic
                   component={item.Icon}
-                  class="h-3.5 w-3.5 shrink-0 text-text-muted transition-colors group-hover:text-text-primary"
+                  class="h-3.5 w-3.5 shrink-0 transition-transform duration-150 group-hover:scale-110"
+                  style={{ color: item.color }}
                 />
                 <span class="font-mono font-bold">{item.label}</span>
                 <span class="hidden md:inline opacity-85">{item.desc}</span>

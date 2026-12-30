@@ -27,6 +27,7 @@ import {
   DEFAULT_STORE_ID,
   setActiveCookieStoreId,
 } from "../utils/containerState";
+import { formatDuration, summarizeUsage } from "../utils/usageStore";
 import useSearchEngine from "../hooks/useSearchEngine";
 
 describe("evaluateMath", () => {
@@ -252,5 +253,43 @@ describe("useSearchEngine", () => {
 
     setEngineKey("nonexistent");
     expect(engineKey()).toBe("duckduckgo");
+  });
+});
+
+describe("usageStore utilities", () => {
+  test("formats durations cleanly", () => {
+    expect(formatDuration(45)).toBe("45s");
+    expect(formatDuration(125)).toBe("2m");
+    expect(formatDuration(3600)).toBe("1h");
+    expect(formatDuration(5040)).toBe("1h 24m");
+  });
+
+  test("summarizes today and 7-day totals while excluding ignored domains", () => {
+    const fixed = new Date("2026-06-15T12:00:00");
+    const stats = {
+      "2026-06-15": {
+        "github.com": 1800,
+        "youtube.com": 600,
+        "spam.example": 900,
+      },
+      "2026-06-14": {
+        "github.com": 1200,
+      },
+    };
+
+    const summary = summarizeUsage(stats, {
+      days: 7,
+      ignored: ["spam.example"],
+      now: fixed,
+    });
+
+    expect(summary.todayTotal).toBe(2400);
+    expect(summary.weekTotal).toBe(3600);
+    expect(summary.todaySites).toEqual([
+      { domain: "github.com", seconds: 1800, share: 75, barWidth: 100 },
+      { domain: "youtube.com", seconds: 600, share: 25, barWidth: 33 },
+    ]);
+    expect(summary.dailyTotals.length).toBe(7);
+    expect(summary.dailyTotals[6].isToday).toBe(true);
   });
 });

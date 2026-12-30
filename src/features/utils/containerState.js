@@ -1,11 +1,7 @@
 import { createSignal } from "solid-js";
+import { getExtensionApi } from "./browserApi";
 
 const DEFAULT_STORE_ID = "firefox-default";
-
-function getExtensionApi() {
-  if (typeof globalThis === "undefined") return null;
-  return globalThis.browser || globalThis.chrome || null;
-}
 
 const [containers, setContainers] = createSignal([]);
 const [containersAvailable, setContainersAvailable] = createSignal(false);

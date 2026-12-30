@@ -2,7 +2,7 @@ import { createMemo, createSignal, For, onCleanup, onMount, Show } from "solid-j
 import { Portal } from "solid-js/web";
 import {
   ChevronRightIcon,
-  GoogleIcon,
+  GoogleColorIcon,
   MoreVerticalIcon,
   SearchIcon,
   TerminalIcon,
@@ -90,11 +90,11 @@ export default function DorksMenu(props) {
         aria-label="Open Search Dorks menu"
         title="Advanced search operators (Dorks)"
         class={`
-          group flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer
+          group flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium transition-all duration-150 cursor-pointer
           ${
             props.open
-              ? "bg-primary-soft text-text-primary"
-              : "bg-white/[0.045] text-text-secondary hover:bg-primary-soft hover:text-text-primary"
+              ? "border-primary/35 bg-primary-soft text-text-primary shadow-sm"
+              : "border-white/[0.06] bg-white/[0.045] text-text-secondary hover:border-primary/25 hover:bg-primary-soft hover:text-text-primary"
           }
         `}
       >
@@ -178,7 +178,7 @@ export default function DorksMenu(props) {
                   class="panel-item flex shrink-0 items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-medium text-text-secondary transition-colors hover:text-text-primary cursor-pointer"
                   title="Some operators like ext: and allinurl: work best on Google"
                 >
-                  <GoogleIcon class="h-3.5 w-3.5 text-primary" />
+                  <GoogleColorIcon class="h-3.5 w-3.5" />
                   <span>Switch to Google</span>
                 </button>
               </Show>

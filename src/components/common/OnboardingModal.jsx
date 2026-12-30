@@ -1,6 +1,6 @@
 import { createSignal, onCleanup, onMount, Show } from "solid-js";
 import { Portal } from "solid-js/web";
-import { CheckIcon, CopyIcon, HomeIcon, XIcon } from "./Icons";
+import { CheckIcon, CopyIcon, XIcon } from "./Icons";
 import { getExtensionUrl } from "../../features";
 
 const PREFERENCES_URL = "about:preferences#home";
@@ -58,8 +58,8 @@ export default function OnboardingModal(props) {
         </button>
 
         <div class="mb-5 flex items-center gap-3.5">
-          <div class="glass-card flex h-11 w-11 items-center justify-center rounded-2xl border text-primary">
-            <HomeIcon class="w-5 h-5" style={{ color: "var(--color-rose-gold)" }} />
+          <div class="glass-card flex h-11 w-11 items-center justify-center rounded-2xl border p-1.5">
+            <img src={getExtensionUrl("logo.png")} alt="BetterHomepage logo" class="h-full w-full object-contain" />
           </div>
 
           <div>

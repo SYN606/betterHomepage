@@ -85,7 +85,7 @@ export default function AnalogWatch() {
         style={{ contain: "strict", transform: "translateZ(0)" }}
         class="pointer-events-none fixed inset-0 z-0 flex items-center justify-center overflow-hidden select-none"
       >
-        <div class="relative flex items-center justify-center opacity-62">
+        <div class="relative flex items-center justify-center opacity-75">
           {/* Soft ambient rose-gold halo behind dial */}
           <div
             style={{

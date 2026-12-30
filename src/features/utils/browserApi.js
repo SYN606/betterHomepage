@@ -1,6 +1,6 @@
 import { activeCookieStoreId, DEFAULT_STORE_ID } from "./containerState";
 
-function getExtensionApi() {
+export function getExtensionApi() {
   if (typeof globalThis === "undefined") return null;
   return globalThis.browser || globalThis.chrome || null;
 }

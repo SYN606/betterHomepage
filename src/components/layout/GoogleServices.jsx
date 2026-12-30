@@ -5,7 +5,7 @@ import {
   DocsIcon,
   DriveIcon,
   GmailIcon,
-  GoogleIcon,
+  GoogleColorIcon,
   PhotosIcon,
   YoutubeIcon,
 } from "../common/Icons";
@@ -15,31 +15,37 @@ const SERVICES = [
   {
     name: "Gmail",
     icon: GmailIcon,
+    color: "#EA4335",
     url: "https://mail.google.com/mail/u/0/#inbox",
   },
   {
     name: "YouTube",
     icon: YoutubeIcon,
+    color: "#FF0000",
     url: "https://www.youtube.com/feed/subscriptions",
   },
   {
     name: "Drive",
     icon: DriveIcon,
+    color: "#34A853",
     url: "https://drive.google.com/drive/my-drive",
   },
   {
     name: "Photos",
     icon: PhotosIcon,
+    color: "#FBBC05",
     url: "https://photos.google.com/library",
   },
   {
     name: "Docs",
     icon: DocsIcon,
+    color: "#4285F4",
     url: "https://docs.google.com/document/u/0/",
   },
   {
     name: "Calendar",
     icon: CalendarIcon,
+    color: "#4285F4",
     url: "https://calendar.google.com/calendar/u/0/r/week",
   },
 ];
@@ -109,7 +115,7 @@ export default function GoogleServices() {
           open() ? "bg-primary-soft/80 text-text-primary" : ""
         }`}
       >
-        <GoogleIcon class="w-4 h-4" />
+        <GoogleColorIcon class="w-4.5 h-4.5" />
       </button>
 
       <Show when={mounted()}>
@@ -144,7 +150,8 @@ export default function GoogleServices() {
                   >
                     <Dynamic
                       component={service.icon}
-                      class="w-5.5 h-5.5 text-text-secondary transition-transform duration-150 group-hover:scale-110 group-hover:text-text-primary"
+                      class="w-5.5 h-5.5 transition-transform duration-150 group-hover:scale-110"
+                      style={{ color: service.color }}
                     />
                     <span class="mt-1.5 text-xs font-semibold text-text-secondary group-hover:text-text-primary">
                       {service.name}
